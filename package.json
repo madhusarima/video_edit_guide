@@ -1,0 +1,13 @@
+{
+  "name": "abhyasa-video-editing-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static, offline-capable guided instructor for Abhyasa Vidyalayam video editing.",
+  "scripts": {
+    "start": "node scripts/serve.js 8080",
+    "test:unit": "node tests/unit.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "test": "node tests/unit.test.js && node tests/e2e.js",
+    "check-links": "node scripts/check-links.js"
+  }
+}
