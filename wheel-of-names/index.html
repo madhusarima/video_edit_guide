@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin the Wheel – Name Picker</title>
+<meta name="description" content="A free, offline-capable spinner wheel for picking names, turns and decisions.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1 class="brand">Spin the Wheel</h1>
+  <nav class="actions" aria-label="Wheel actions">
+    <button id="btnCustomize" type="button">Customize</button>
+    <button id="btnOpen" type="button">Open</button>
+    <button id="btnSave" type="button">Save</button>
+    <button id="btnShare" type="button">Share</button>
+    <button id="btnFullscreen" type="button">Fullscreen</button>
+    <button id="btnTheme" type="button" aria-label="Toggle dark mode">Dark</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Wheel">
+    <h2 id="wheelTitle" class="wheel-title" hidden></h2>
+    <div class="wheel-box">
+      <canvas id="wheel" role="img" aria-label="Spinning wheel. Click or press Ctrl+Enter to spin." tabindex="0"></canvas>
+    </div>
+    <p class="hint" id="hint">Click the wheel or press Ctrl+Enter to spin</p>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+  </section>
+
+  <aside class="panel" aria-label="Entries and results">
+    <div class="wheel-tabs" id="wheelTabs" role="tablist"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabEntries" aria-selected="true">Entries <span id="countEntries" class="badge">0</span></button>
+      <button role="tab" id="tabResults" aria-selected="false">Results <span id="countResults" class="badge">0</span></button>
+    </div>
+
+    <div id="paneEntries">
+      <div class="tools">
+        <button id="btnShuffle" type="button">Shuffle</button>
+        <button id="btnSort" type="button">Sort</button>
+        <button id="btnAdvanced" type="button" aria-pressed="false">Advanced</button>
+        <button id="btnClear" type="button">Clear</button>
+      </div>
+      <textarea id="entries" rows="14" spellcheck="false" aria-label="Entries, one per line"></textarea>
+      <div id="advanced" hidden>
+        <table>
+          <thead><tr><th>Entry</th><th>Weight</th><th>Color</th><th>Visible</th><th></th></tr></thead>
+          <tbody id="advBody"></tbody>
+        </table>
+        <button id="btnAddEntry" type="button">Add entry</button>
+        <p class="note">Weight sets the size of the segment: a bigger weight is more likely to win.</p>
+      </div>
+    </div>
+
+    <div id="paneResults" hidden>
+      <ol id="resultsList" class="results"></ol>
+      <div class="tools">
+        <button id="btnExport" type="button">Export results</button>
+        <button id="btnClearResults" type="button">Clear results</button>
+      </div>
+    </div>
+
+    <details class="fair">
+      <summary>Is it fair? Run 10,000 spins</summary>
+      <button id="btnFair" type="button">Run test</button>
+      <div id="fairOut" aria-live="polite"></div>
+    </details>
+  </aside>
+</main>
+
+<dialog id="dlgWinner" aria-labelledby="winnerName">
+  <p class="eyebrow">We have a winner!</p>
+  <p id="winnerName" class="winner"></p>
+  <p id="winnerMsg" class="note" hidden></p>
+  <div class="dlg-actions">
+    <button id="winClose" type="button">Close</button>
+    <button id="winHide" type="button">Hide</button>
+    <button id="winRemove" type="button" class="primary">Remove</button>
+  </div>
+</dialog>
+
+<dialog id="dlgCustomize" aria-labelledby="custTitle">
+  <h2 id="custTitle">Customize</h2>
+  <form method="dialog" id="custForm">
+    <label>Title <input id="cTitle" type="text" maxlength="80" placeholder="e.g. Who answers next?"></label>
+    <label>Spin time (seconds) <input id="cSpin" type="range" min="1" max="60" step="1"><output id="cSpinOut"></output></label>
+    <fieldset>
+      <legend>Colors <small>click a swatch to change</small></legend>
+      <div id="cColors" class="swatches"></div>
+      <div class="tools">
+        <button type="button" id="cAddColor">Add color</button>
+        <button type="button" id="cResetColors">Reset colors</button>
+      </div>
+    </fieldset>
+    <label class="inline"><input id="cText" type="checkbox"> Show text on the wheel</label>
+    <label class="inline"><input id="cSound" type="checkbox"> Sound</label>
+    <label>Volume <input id="cVol" type="range" min="0" max="100" step="5"></label>
+    <label class="inline"><input id="cConfetti" type="checkbox"> Launch confetti</label>
+    <label class="inline"><input id="cPopup" type="checkbox"> Display popup after spin</label>
+    <label>Popup message <input id="cMsg" type="text" maxlength="120" placeholder="Optional message under the winner"></label>
+    <label class="inline"><input id="cAuto" type="checkbox"> Auto-remove winner after 5 seconds</label>
+    <label class="inline"><input id="cGrad" type="checkbox"> Color gradient on the page</label>
+    <label>Center text <input id="cCenter" type="text" maxlength="12" placeholder="e.g. GO"></label>
+    <div class="dlg-actions"><button value="close" class="primary">Done</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgOpen" aria-labelledby="openTitle">
+  <h2 id="openTitle">Open a saved wheel</h2>
+  <ul id="savedList" class="saved"></ul>
+  <p id="savedEmpty" class="note">Nothing saved on this device yet.</p>
+  <form method="dialog" class="dlg-actions"><button>Close</button></form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
