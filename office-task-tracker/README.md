@@ -10,59 +10,29 @@ A small shared to-do list for the school office.
 - The principal and the assistant see the **same list** on their own computers.
 - In the desktop app, **Pin to corner** keeps it on top in a screen corner. After 8 seconds it turns 70% see-through, and it is solid again when the mouse is over it.
 
-## How the pieces fit
+## Where everything lives
 
 | Piece | What it is | Where |
 |---|---|---|
-| **The page** | The list screen. It is published from this repository with GitHub Pages, so a change pushed here shows up the next time the app opens. | `renderer/` |
+| **The page** | The list screen, opened in a browser or inside the desktop app. | `renderer/` in this repository, live at https://kagitham.com/tasks/office-task-tracker/renderer/ |
+| **The shared list** | `renderer/api.php` plus a MySQL database on the school's Hostinger plan. Both computers read and write the same list through it. | `kagitham.com` (database `u705956055_tasks`) |
 | **The desktop app** | A thin Electron shell that opens the page in its own window and adds the pin, corner and fade. A copy of the page is bundled for when the computer is offline. | `main.js`, `preload.js` |
-| **The shared list** | A free Supabase database that both computers read and write. | `supabase/schema.sql` |
 
-## One-time setup (about 15 minutes)
+`renderer/config.php` holds the database login, the access code and the install-password hash. It exists **only on the web server**. It is not in the repository (see `.gitignore`) and the web server refuses to show it.
 
-### 1. Create the shared list
-1. Go to https://supabase.com, sign up and make a **New project** (free plan is enough).
-2. Open **SQL Editor > New query**, paste everything from `supabase/schema.sql`, and press **Run**.
-3. Open **Project Settings > API** and copy the **Project URL** and the **anon public key**.
+## First time on a computer
+The app asks for the install password, then whether this computer is used by the principal or the office assistant. The password is checked on the server, and five wrong tries lock that internet address for 15 minutes. After that the app opens straight to the list.
 
-### 2. Lock the connection with the install password
-On any computer with Node.js 20 or newer:
-
-```bash
-cd office-task-tracker
-npm install
-npm run seal -- https://YOUR-PROJECT.supabase.co YOUR-ANON-KEY 7691
-```
-
-This writes `renderer/config.enc.json`. Commit and push it. The first time the app opens on a computer, it asks for the password (7691) and the person says whether they are the principal or the office assistant. After that, it connects by itself.
-
-If you skip this step, the app opens its **Settings** box after the password and you paste the URL and key by hand on each computer.
-
-### 3. Publish the page from GitHub
-1. Merge the branch into `main`.
-2. In the repository, open **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. After a minute the page is at `https://madhusarima.github.io/video_edit_guide/office-task-tracker/renderer/`. Open it in a browser to check. This is also the version you can open in a normal browser on your own computer.
-
-> If the repository is private, GitHub Pages needs a paid GitHub plan. In that case change `REMOTE_URL` in `main.js` to wherever you host the `renderer` folder (your Hostinger site works: upload the `renderer` folder there), or rely on the bundled copy.
-
-### 4. Make the installers
-1. In the repository, open **Actions > Build Office Task Tracker installers > Run workflow**.
-2. When it finishes, download the Windows `.exe` or Mac `.dmg` from the run's **Artifacts** section.
-3. Run the installer on the principal's computer and on the assistant's computer.
-   - Windows may say "unknown publisher". Choose **More info > Run anyway**.
-   - On a Mac, right-click the app and choose **Open** the first time.
+## Installing
+- **On a computer, in the desktop app:** get the installer from **Actions > Build Office Task Tracker installers** (download the Windows `.exe` or Mac `.dmg` from the run's Artifacts). Windows may say "unknown publisher": choose **More info > Run anyway**. On a Mac, right-click the app and choose **Open** the first time.
+- **No install at all:** open https://kagitham.com/tasks/office-task-tracker/renderer/ in Chrome or Edge. Use the browser's "Install" option for an icon. The pin, corner and fade work only in the desktop app.
 
 ## Changing the app later
-- **Change how the list looks or works:** edit the files in `renderer/` and push to `main`. The app shows it the next time it opens.
-- **Change the window itself** (corner, size, fade): edit `main.js` or `preload.js`, then run the installer workflow again and reinstall.
+- **How the list looks or works** (`renderer/`): push to the repository, then update the website copy (see below). The app shows it the next time it opens.
+- **The window itself** (corner, size, fade: `main.js`, `preload.js`): run the installer workflow again and reinstall.
+- **Updating the website copy:** on Hostinger, run a Git pull for the `tasks` folder (hPanel > Advanced > Git), or ask Claude to do it. The website copy follows the branch `claude/modest-pascal-63lw87`. When that branch is merged, point the `tasks` folder at the main branch.
+- **Changing the install password:** replace `password_hash` in `config.php` on the server with `password_hash('new-password', PASSWORD_DEFAULT)`.
 
-## Honest notes about the password
-The password 7691 only stops people from opening the app by accident. It is a short number stored inside the app, so it is not strong security. Keep the repository private if you can, and keep the Supabase address and key to yourself. Anyone who has both can read and edit the list.
-
-## Run it on your own computer for testing
-```bash
-cd office-task-tracker
-npm install
-npm start        # the desktop app
-npm run web      # the page in a browser at http://localhost:8090
-```
+## Notes
+- The password is a short number, so it stops accidental use rather than a determined person. Everything is also protected by a long access code the server only hands out after the password is right.
+- Run it on your own computer for testing: `npm install`, then `npm start` (desktop app).
