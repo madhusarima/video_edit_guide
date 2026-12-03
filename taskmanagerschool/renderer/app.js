@@ -355,7 +355,28 @@ $("addForm").addEventListener("submit", async (ev) => {
 });
 
 /* ---------- settings ---------- */
+let adminOk = false;
+function askAdmin() {
+  if (adminOk) { openSettings(); return; }
+  $("adminPw").value = ""; $("adminMsg").textContent = "";
+  $("adminDlg").showModal(); $("adminPw").focus();
+}
+$("adminCancel").addEventListener("click", () => $("adminDlg").close());
+$("adminForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const api0 = defaultApi() || cfg.apiUrl;
+  try {
+    const res = await fetch(api0, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "unlock", password: $("adminPw").value }) });
+    if (res.status === 429) { $("adminMsg").textContent = "Too many wrong tries. Wait 15 minutes."; return; }
+    if (!res.ok) { $("adminMsg").textContent = "That password is not right."; $("adminPw").select(); return; }
+    adminOk = true;
+    $("adminDlg").close();
+    openSettings();
+  } catch { $("adminMsg").textContent = "Cannot reach the server."; }
+});
 function openSettings() {
+  $("setPop").value = getPrefs().popMin;
+  $("setHide").value = getPrefs().hideSec;
   $("setUrl").value = cfg.apiUrl || "";
   $("setKey").value = cfg.apiToken || "";
   $("setRole").value = role;
@@ -364,13 +385,14 @@ function openSettings() {
   $("settingsMsg").textContent = "";
   $("settingsDlg").showModal();
 }
-$("settingsBtn").addEventListener("click", openSettings);
+$("settingsBtn").addEventListener("click", askAdmin);
 $("cancelSettings").addEventListener("click", () => $("settingsDlg").close());
 $("settingsForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const url = $("setUrl").value.trim(), key = $("setKey").value.trim();
   if (!/^https:\/\/\S+$/.test(url)) { $("settingsMsg").textContent = "The address should start with https://"; return; }
   if (!key) { $("settingsMsg").textContent = "Paste the access code."; return; }
+  savePrefs({ popMin: Math.max(0, Math.min(480, Number($("setPop").value) || 0)), hideSec: Math.max(1, Math.min(60, Number($("setHide").value) || 2)) });
   cfg = await api.saveSettings({ apiUrl: url, apiToken: key, role: $("setRole").value, startup: $("setStartup").checked });
   role = cfg.role || role;
   $("settingsDlg").close();
@@ -428,7 +450,10 @@ function makeFade(rootEl, doc) {
 const armFade = () => { if (!(api.isDesktop && winState.float)) makeFade(root, document).arm(); };
 
 /* ---------- edge button (like Grammarly's "G"): the window shrinks to a small round button; it opens when the mouse reaches it ---------- */
-const LEAVE_MS = 1800;
+const getPrefs = () => { try { return { popMin: 60, hideSec: 2, ...JSON.parse(localStorage.getItem("ott-prefs") || "{}") }; } catch { return { popMin: 60, hideSec: 2 }; } };
+const savePrefs = (p) => { try { localStorage.setItem("ott-prefs", JSON.stringify(p)); } catch {} };
+const leaveMs = () => Math.max(500, (Number(getPrefs().hideSec) || 2) * 1000);
+const POP_STAY_MS = 30000; // how long the hourly pop-out stays open
 const dockTabs = [];
 function makeDock(rootEl, doc, resize) {
   const tab = doc.createElement("button");
@@ -443,15 +468,16 @@ function makeDock(rootEl, doc, resize) {
   const set = (o) => { if (o === open) return; open = o; rootEl.classList.toggle("collapsed", !o); resize(o); };
   const arm = (ms) => {
     clearTimeout(timer);
-    timer = setTimeout(() => { if (over) return; if (busy()) arm(LEAVE_MS); else set(false); }, ms);
+    timer = setTimeout(() => { if (over) return; if (busy()) arm(leaveMs()); else set(false); }, ms);
   };
   rootEl.addEventListener("mouseenter", () => { over = true; clearTimeout(timer); set(true); });
-  rootEl.addEventListener("mouseleave", () => { over = false; arm(LEAVE_MS); });
+  rootEl.addEventListener("mouseleave", () => { over = false; arm(leaveMs()); });
   tab.addEventListener("click", () => set(true));
-  doc.addEventListener("focusout", () => { if (!over) arm(LEAVE_MS); });
+  doc.addEventListener("focusout", () => { if (!over) arm(leaveMs()); });
   return {
     arm: () => arm(FADE_MS),
     collapse: () => set(false),
+    pop: () => { set(true); if (!over) arm(POP_STAY_MS); },
     stop: () => { clearTimeout(timer); tab.remove(); dockTabs.splice(dockTabs.indexOf(tab), 1); rootEl.classList.remove("collapsed"); },
   };
 }
@@ -550,6 +576,16 @@ function startApp() {
     desktopDock.arm();
   }
   render();
+  /* every hour (set in Settings) the window pops out completely so the list is not forgotten */
+  let lastPop = Date.now();
+  setInterval(() => {
+    const mins = Number(getPrefs().popMin) || 0;
+    if (mins > 0 && Date.now() - lastPop >= mins * 60000) {
+      lastPop = Date.now();
+      const d = desktopDock || pipFade;
+      if (d && d.pop) d.pop();
+    }
+  }, 20000);
   if (!configured()) openSettings(); else refresh();
   setInterval(refresh, POLL_MS);
   setInterval(render, 60000);

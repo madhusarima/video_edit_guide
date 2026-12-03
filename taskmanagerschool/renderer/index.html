@@ -95,6 +95,19 @@
 
 <div class="note info" id="floatNote" hidden>The list is showing in the floating window. Close that window, or press Dock, to bring it back here. Keep this tab open.</div>
 
+<dialog id="adminDlg">
+  <form method="dialog" id="adminForm" class="lockbox" autocomplete="off">
+    <h1>Admin password</h1>
+    <label for="adminPw" class="sub">Settings are for the principal. Enter the password.</label>
+    <input type="password" id="adminPw" inputmode="numeric" autocomplete="off">
+    <div class="row">
+      <button class="primary" type="submit">Open settings</button>
+      <button class="pill" type="button" id="adminCancel">Cancel</button>
+    </div>
+    <div class="status" id="adminMsg" role="alert"></div>
+  </form>
+</dialog>
+
 <dialog id="settingsDlg">
   <form method="dialog" id="settingsForm" class="lockbox" autocomplete="off">
     <h1>Settings</h1>
@@ -107,6 +120,10 @@
       <option value="principal">Principal</option>
       <option value="assistant">Office assistant</option>
     </select>
+    <label for="setPop" class="sub">Pop out fully every (minutes, 0 = never)</label>
+    <input type="number" id="setPop" min="0" max="480" step="5">
+    <label for="setHide" class="sub">Shrink to the button after the mouse leaves (seconds)</label>
+    <input type="number" id="setHide" min="1" max="60">
     <label class="chk plain" id="startupRow"><input type="checkbox" id="setStartup"> Open when the computer starts</label>
     <div class="row">
       <button class="primary" type="submit" id="saveSettings" value="save">Save</button>
