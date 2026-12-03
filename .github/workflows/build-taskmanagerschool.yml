@@ -29,3 +29,25 @@ jobs:
             taskmanagerschool/dist/*.exe
             taskmanagerschool/dist/*.dmg
           if-no-files-found: error
+
+  # Publishes the installers as a GitHub release, so they can be downloaded with a plain link.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv files/*.exe files/TaskManagerSchool-Setup.exe
+          mv files/*.dmg files/TaskManagerSchool.dmg
+          gh release view installers --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create installers --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Task Manager School installers" --notes "Latest Windows and Mac installers."
+          gh release upload installers files/TaskManagerSchool-Setup.exe files/TaskManagerSchool.dmg --repo "$GITHUB_REPOSITORY" --clobber
