@@ -86,7 +86,7 @@ async function call(op, payload = {}) {
   if (!res.ok) throw new Error(res.status + " " + (await res.text().catch(() => "")));
   return res.json();
 }
-const mapTask = (r) => ({ id: r.id, title: r.title, date: r.due_date, urgent: !!r.urgent, done: !!r.done, doneOn: r.done_on, by: r.added_by, createdAt: Number(r.created_at) || 0, repeatLabel: r.repeat_label, time: r.due_time || "" });
+const mapTask = (r) => ({ id: r.id, title: r.title, date: r.due_date, urgent: !!r.urgent, done: !!r.done, doneOn: r.done_on, by: r.added_by, createdAt: Number(r.created_at) || 0, repeatLabel: r.repeat_label, time: r.due_time || "", remindDays: Number(r.remind_days) || 0, seenOn: r.seen_on || "" });
 const mapRepeat = (r) => ({ id: r.id, title: r.title, urgent: !!r.urgent, freq: r.freq, startDate: r.start_date, lastMade: r.last_made, time: r.due_time || "", by: r.added_by, createdAt: Number(r.created_at) || 0 });
 
 async function refresh() {
@@ -147,6 +147,11 @@ function toggleDone(t) {
       (nowDone ? doneRecent : pending).push(upd);
     });
 }
+function markSeen(t) {
+  write(
+    () => call("patchTask", { id: t.id, seen_on: today }),
+    () => { pending = pending.map((x) => (x.id === t.id ? { ...x, seenOn: today } : x)); });
+}
 function toggleUrgent(t) {
   write(
     () => call("patchTask", { id: t.id, urgent: !t.urgent }),
@@ -190,15 +195,16 @@ function dividerEl(text) {
   const li = document.createElement("li"); li.className = "divider"; li.textContent = text; return li;
 }
 
-function taskEl(t) {
+function taskEl(t, head) {
   const li = document.createElement("li");
-  li.className = "task" + (t.by === "assistant" ? " self" : "") + (t.urgent && !t.done ? " urgent" : "") + (t.done ? " done" : "");
+  li.className = (head ? "head " : "") + "task" + (t.by === "assistant" ? " self" : "") + (t.urgent && !t.done ? " urgent" : "") + (t.done ? " done" : "");
 
   const chk = document.createElement("button");
   chk.type = "button"; chk.className = "check"; chk.innerHTML = ICON_CHECK;
   chk.setAttribute("role", "checkbox"); chk.setAttribute("aria-checked", String(!!t.done));
   chk.setAttribute("aria-label", (t.done ? "Mark not done: " : "Mark done: ") + t.title);
   chk.addEventListener("click", () => toggleDone(t));
+  const lead = head ? Object.assign(document.createElement("span"), { className: "bell", textContent: "🔔" }) : chk;
 
   const body = document.createElement("div");
   const title = document.createElement("div");
@@ -206,10 +212,11 @@ function taskEl(t) {
   const meta = document.createElement("div");
   meta.className = "meta";
   const addTag = (text, cls) => { const s = document.createElement("span"); s.className = "tag " + (cls || ""); s.textContent = text; meta.appendChild(s); };
+  if (head) { const n = dayDiff(today, t.date); addTag(`In ${n} day${n === 1 ? "" : "s"} · ${parse(t.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}`, "late"); }
   if (t.time) addTag("🕒 " + fmtTime(t.time), !t.done && t.date <= today && t.time < nowHM() && t.date === today ? "late" : "time");
   if (t.urgent && !t.done) addTag("Urgent", "urg");
   if (!t.done && t.date < today) { const n = dayDiff(t.date, today); addTag(`Carried from ${shortDate(t.date)} · ${n} day${n === 1 ? "" : "s"} late`, "late"); }
-  if (!t.done && t.date > today) addTag(parse(t.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }), "");
+  if (!t.done && t.date > today && !head) addTag(parse(t.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }), "");
   if (t.done && t.doneOn && t.doneOn < today) addTag(`Done ${shortDate(t.doneOn)}`, "");
   if (t.by === "principal") addTag("From principal", "");
   if (t.by === "assistant") addTag("Self-assigned", "");
@@ -219,6 +226,13 @@ function taskEl(t) {
 
   const acts = document.createElement("div");
   acts.className = "acts";
+  if (head && t.seenOn !== today) {
+    const ok = document.createElement("button");
+    ok.type = "button"; ok.className = "pill"; ok.textContent = "Got it";
+    ok.title = "I have seen this. It will remind again tomorrow.";
+    ok.addEventListener("click", () => markSeen(t));
+    acts.appendChild(ok);
+  }
   if (!t.done) {
     const flag = document.createElement("button");
     flag.type = "button"; flag.className = "icon-btn"; flag.innerHTML = ICON_FLAG;
@@ -241,8 +255,8 @@ function taskEl(t) {
     }
     acts.appendChild(del);
   }
-  li.append(chk, body, acts);
-  if (!t.done && dayDiff(t.date, today) >= 8) {
+  li.append(lead, body, acts);
+  if (!t.done && !head && dayDiff(t.date, today) >= 8) {
     const foot = document.createElement("div"); foot.className = "foot";
     const b = document.createElement("span"); b.className = "aged";
     b.textContent = `Pending ${dayDiff(t.date, today)} days`;
@@ -293,12 +307,15 @@ function render() {
   const groups = [];
   const carried = todayPending.filter((t) => t.date < today);
   if (carried.length) groups.push(["Carried forward", carried]);
+  const heads = pending.filter((t) => t.date > today && t.remindDays > 0 && dayDiff(today, t.date) <= t.remindDays)
+    .sort((x, y) => (x.date < y.date ? -1 : 1));
   const todays = todayPending.filter((t) => t.date === today);
   for (const g of ["Morning", "Afternoon", "Evening", "Anytime today"]) {
     const items = todays.filter((t) => dayPart(t) === g);
     if (items.length) groups.push([g, items]);
   }
-  const useHeads = groups.length > 1 || (groups.length === 1 && groups[0][0] !== "Anytime today");
+  const useHeads = heads.length > 0 || groups.length > 1 || (groups.length === 1 && groups[0][0] !== "Anytime today");
+  if (heads.length) { rows.push(dividerEl("Coming up – plan ahead")); rows.push(...heads.map((t) => taskEl(t, true))); }
   for (const [name, items] of groups) { if (useHeads) rows.push(dividerEl(name)); rows.push(...items.map(taskEl)); }
   if (doneToday.length) { if (useHeads) rows.push(dividerEl("Done today")); rows.push(...doneToday.map(taskEl)); }
   $("todayList").replaceChildren(...rows);
@@ -317,7 +334,7 @@ function render() {
   else empty.hidden = true;
 
   $("counts").textContent = loaded ? `${todayPending.length} to do · ${doneToday.length} done` : (configured() ? "Loading tasks…" : "Not connected yet");
-  updateTabs(todayPending.length, todayPending.some((t) => t.urgent));
+  updateTabs(todayPending.length + heads.filter((t) => t.seenOn !== today).length, todayPending.some((t) => t.urgent));
   $("barFill").style.width = total ? Math.round((doneToday.length / total) * 100) + "%" : "0%";
 }
 
@@ -336,6 +353,7 @@ $("addForm").addEventListener("submit", async (ev) => {
   const date = $("newDate").value || today;
   const urgent = $("newUrgent").checked;
   const time = $("newTime").value || "";
+  const remind = Number($("newRemind").value) || 0;
   const freq = $("newRepeat").value;
   $("addBtn").disabled = true;
   try {
@@ -343,10 +361,10 @@ $("addForm").addEventListener("submit", async (ev) => {
       await call("addRepeat", { title, urgent, freq, due_time: time, start_date: date, added_by: role });
       say(`Repeats: ${freqLabel(freq, date)}, from ${shortDate(date)}.`);
     } else {
-      await call("addTask", { title, due_date: date, due_time: time, urgent, added_by: role });
-      say(date > today ? `Added for ${shortDate(date)}.` : "Added.");
+      await call("addTask", { title, due_date: date, due_time: time, remind_days: date > today ? remind : 0, urgent, added_by: role });
+      say(date > today ? `Added for ${shortDate(date)}.` + (remind ? ` It will remind you from ${remind} day${remind === 1 ? "" : "s"} before.` : "") : "Added.");
     }
-    $("newTitle").value = ""; $("newUrgent").checked = false; $("newTime").value = ""; $("newDate").value = today; $("newRepeat").value = "none";
+    $("newTitle").value = ""; $("newUrgent").checked = false; $("newTime").value = ""; $("newRemind").value = "0"; $("newDate").value = today; $("newRepeat").value = "none";
     updateRepeatLabels();
     $("newTitle").focus();
     await refresh();

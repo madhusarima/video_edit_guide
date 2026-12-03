@@ -43,3 +43,7 @@ The app asks for the install password, then whether this computer is used by the
 
 - **Float / Pin to corner**: after a few seconds with the mouse away, the window shrinks to a small round button at the screen corner (like Grammarly's "G"). It shows the number of tasks left and turns red when something is urgent. Move the mouse onto it to open the list; move away and it shrinks again. Typing in the box keeps it open.
 - **Task time**: the add form has an optional time. Today's list is grouped Carried forward / Morning / Afternoon / Evening / Anytime today and sorted by time. A task whose time has passed shows its time in bold.
+
+## Plan-ahead reminders
+
+When adding a task for a future date, "Remind me" can be set (1, 2, 3, 5 days, 1 or 2 weeks, 1 month before). From then until the date, the task shows in Today under "Coming up – plan ahead" with a countdown. "Got it" hides it for that day; it comes back next day until the date arrives, when it becomes a normal task.

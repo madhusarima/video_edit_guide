@@ -40,10 +40,10 @@ $db->exec('CREATE TABLE IF NOT EXISTS tasks (
   created_at BIGINT NOT NULL, UNIQUE (repeat_id, due_date)' . ($mysql ? ', INDEX tasks_done_idx (done, done_on)' : '') . ')');
 if (!$mysql) $db->exec('CREATE INDEX IF NOT EXISTS tasks_done_idx ON tasks (done, done_on)');
 
-// Older installs have no time column yet; add it once.
-foreach (['tasks', 'repeats'] as $tb) {
-  try { $db->query("SELECT due_time FROM $tb LIMIT 1")->fetchAll(); }
-  catch (Exception $e) { $db->exec("ALTER TABLE $tb ADD COLUMN due_time VARCHAR(5) NULL"); }
+// Older installs lack newer columns; add them once.
+foreach ([['tasks', 'due_time', 'VARCHAR(5) NULL'], ['repeats', 'due_time', 'VARCHAR(5) NULL'], ['tasks', 'remind_days', 'INT NULL'], ['tasks', 'seen_on', 'VARCHAR(10) NULL']] as $c) {
+  try { $db->query("SELECT {$c[1]} FROM {$c[0]} LIMIT 1")->fetchAll(); }
+  catch (Exception $e) { $db->exec("ALTER TABLE {$c[0]} ADD COLUMN {$c[1]} {$c[2]}"); }
 }
 $db->exec('CREATE TABLE IF NOT EXISTS attempts (ip VARCHAR(45) PRIMARY KEY, n INT NOT NULL, t BIGINT NOT NULL)');
 
@@ -93,8 +93,8 @@ switch ($op) {
   case 'addTask': {
     $title = str($in['title'] ?? '', 200);
     if ($title === '' || !date_ok($in['due_date'] ?? null)) fail(400, 'title and date needed');
-    $s = $db->prepare('INSERT INTO tasks (id, title, due_date, due_time, urgent, added_by, created_at) VALUES (?,?,?,?,?,?,?)');
-    $s->execute([uid(), $title, $in['due_date'], time_ok($in['due_time'] ?? null), empty($in['urgent']) ? 0 : 1, role_ok($in['added_by'] ?? ''), now_ms()]);
+    $s = $db->prepare('INSERT INTO tasks (id, title, due_date, due_time, remind_days, urgent, added_by, created_at) VALUES (?,?,?,?,?,?,?,?)');
+    $s->execute([uid(), $title, $in['due_date'], time_ok($in['due_time'] ?? null), isset($in['remind_days']) && (int)$in['remind_days'] > 0 ? min(60, (int)$in['remind_days']) : null, empty($in['urgent']) ? 0 : 1, role_ok($in['added_by'] ?? ''), now_ms()]);
     echo json_encode(['ok' => true]);
     break;
   }
@@ -111,6 +111,7 @@ switch ($op) {
     $sets = []; $vals = [];
     if (array_key_exists('done', $in)) { $sets[] = 'done = ?'; $vals[] = empty($in['done']) ? 0 : 1; }
     if (array_key_exists('done_on', $in)) { $sets[] = 'done_on = ?'; $vals[] = date_ok($in['done_on']) ? $in['done_on'] : null; }
+    if (array_key_exists('seen_on', $in)) { $sets[] = 'seen_on = ?'; $vals[] = date_ok($in['seen_on']) ? $in['seen_on'] : null; }
     if (array_key_exists('urgent', $in)) { $sets[] = 'urgent = ?'; $vals[] = empty($in['urgent']) ? 0 : 1; }
     if ($id === '' || !$sets) fail(400, 'nothing to change');
     $vals[] = $id;

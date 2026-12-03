@@ -118,3 +118,6 @@ html.collapsed .dock-tab.has-urgent { background: #c43b3b; color: #fff; }
 .dock-tab .dt-n { font-size: 22px; font-weight: 800; line-height: 1; }
 .dock-tab .dt-l { font-size: 10px; font-weight: 600; letter-spacing: .04em; }
 html.float.collapsed .dock-tab, html.pip.collapsed .dock-tab { width: 100vmin; height: 100vmin; }
+
+.task.head { grid-template-columns: auto minmax(0, 1fr) auto; border-style: dashed; }
+.bell { width: 24px; text-align: center; font-size: 16px; line-height: 24px; }
