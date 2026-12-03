@@ -439,6 +439,8 @@ function startApp() {
   cfg = await api.getSettings();
   winState = await api.getWindowState();
   role = cfg.role || "assistant";
+  /* the app moved folders once: a computer unlocked earlier may still remember the old address */
+  if (cfg.unlocked && cfg.apiUrl && defaultApi() && cfg.apiUrl !== defaultApi() && /kagitham\.com/.test(cfg.apiUrl)) cfg = await api.saveSettings({ apiUrl: defaultApi() });
   if (!cfg.unlocked) showLock(); else startApp();
 })();
 })();
