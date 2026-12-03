@@ -6,7 +6,6 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "seal": "node scripts/seal-config.js",
     "web": "node scripts/serve-web.js",
     "dist": "electron-builder --publish never"
   },

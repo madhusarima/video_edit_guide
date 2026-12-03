@@ -2,7 +2,6 @@
 "use strict";
 
 /* ---------- constants ---------- */
-const PASS_HASH = "b6db6f8b80360e7d0ee316206b6ecf656bb5154ee74d2eee2a6ad78582b8dc12"; // SHA-256 of the install password
 const POLL_MS = 8000;
 const FADE_MS = 8000;
 const NORMAL_LABELS = [["bottom_right", "Bottom right"], ["top_right", "Top right"], ["top_left", "Top left"], ["bottom_left", "Bottom left"]];
@@ -79,31 +78,23 @@ function say(msg) {
   statusTimer = setTimeout(() => { $("status").textContent = ""; }, 5000);
 }
 
-/* ---------- database (Supabase REST) ---------- */
-const configured = () => !!(cfg.supabaseUrl && cfg.supabaseKey);
-async function rest(method, table, { query = "", body, prefer } = {}) {
-  const url = cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/" + table + (query ? "?" + query : "");
-  const headers = { apikey: cfg.supabaseKey, Authorization: "Bearer " + cfg.supabaseKey, "Content-Type": "application/json" };
-  if (prefer) headers.Prefer = prefer;
-  const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+/* ---------- shared list (api.php on the web host) ---------- */
+const configured = () => !!(cfg.apiUrl && cfg.apiToken);
+async function call(op, payload = {}) {
+  const res = await fetch(cfg.apiUrl, { method: "POST", headers: { "Content-Type": "application/json", "X-Token": cfg.apiToken }, body: JSON.stringify({ op, ...payload }) });
   if (!res.ok) throw new Error(res.status + " " + (await res.text().catch(() => "")));
-  const text = await res.text();
-  return text ? JSON.parse(text) : null;
+  return res.json();
 }
-const mapTask = (r) => ({ id: r.id, title: r.title, date: r.due_date, urgent: !!r.urgent, done: !!r.done, doneOn: r.done_on, by: r.added_by, createdAt: Date.parse(r.created_at) || 0, repeatLabel: r.repeat_label });
-const mapRepeat = (r) => ({ id: r.id, title: r.title, urgent: !!r.urgent, freq: r.freq, startDate: r.start_date, lastMade: r.last_made, by: r.added_by, createdAt: Date.parse(r.created_at) || 0 });
+const mapTask = (r) => ({ id: r.id, title: r.title, date: r.due_date, urgent: !!r.urgent, done: !!r.done, doneOn: r.done_on, by: r.added_by, createdAt: Number(r.created_at) || 0, repeatLabel: r.repeat_label });
+const mapRepeat = (r) => ({ id: r.id, title: r.title, urgent: !!r.urgent, freq: r.freq, startDate: r.start_date, lastMade: r.last_made, by: r.added_by, createdAt: Number(r.created_at) || 0 });
 
 async function refresh() {
   if (!configured()) return;
   const cutoff = addDays(today, -8);
   try {
-    const [p, d, r] = await Promise.all([
-      rest("GET", "tasks", { query: "done=eq.false&select=*" }),
-      rest("GET", "tasks", { query: `done=eq.true&done_on=gte.${cutoff}&select=*` }),
-      rest("GET", "repeats", { query: "select=*" }),
-    ]);
+    const data = await call("list", { cutoff });
     if (writing) return; // a change of ours is still on its way; the next refresh will include it
-    pending = p.map(mapTask); doneRecent = d.map(mapTask); repeats = r.map(mapRepeat);
+    pending = data.pending.map(mapTask); doneRecent = data.done.map(mapTask); repeats = data.repeats.map(mapRepeat);
     loaded = true;
     $("offline").hidden = true;
     render();
@@ -135,12 +126,7 @@ async function generate() {
     for (const r of repeats) {
       const occ = latestOccurrence(r, today);
       if (!occ || occ < r.startDate || (r.lastMade && occ <= r.lastMade)) continue;
-      await rest("POST", "tasks", {
-        query: "on_conflict=repeat_id,due_date",
-        body: { title: r.title, due_date: occ, urgent: !!r.urgent, done: false, done_on: null, added_by: r.by, repeat_id: r.id, repeat_label: freqLabel(r.freq, r.startDate) },
-        prefer: "resolution=ignore-duplicates,return=minimal",
-      });
-      await rest("PATCH", "repeats", { query: `id=eq.${r.id}`, body: { last_made: occ }, prefer: "return=minimal" });
+      await call("generate", { repeat_id: r.id, due_date: occ, repeat_label: freqLabel(r.freq, r.startDate) });
       r.lastMade = occ; made = true;
     }
   } catch (e) { /* tried again at the next refresh */ }
@@ -152,7 +138,7 @@ async function generate() {
 function toggleDone(t) {
   const nowDone = !t.done;
   write(
-    () => rest("PATCH", "tasks", { query: `id=eq.${t.id}`, body: { done: nowDone, done_on: nowDone ? today : null }, prefer: "return=minimal" }),
+    () => call("patchTask", { id: t.id, done: nowDone, done_on: nowDone ? today : null }),
     () => {
       const upd = { ...t, done: nowDone, doneOn: nowDone ? today : null };
       pending = pending.filter((x) => x.id !== t.id);
@@ -162,19 +148,19 @@ function toggleDone(t) {
 }
 function toggleUrgent(t) {
   write(
-    () => rest("PATCH", "tasks", { query: `id=eq.${t.id}`, body: { urgent: !t.urgent }, prefer: "return=minimal" }),
+    () => call("patchTask", { id: t.id, urgent: !t.urgent }),
     () => { pending = pending.map((x) => (x.id === t.id ? { ...x, urgent: !t.urgent } : x)); });
 }
 function removeTask(t) {
   armed = null;
   write(
-    () => rest("DELETE", "tasks", { query: `id=eq.${t.id}`, prefer: "return=minimal" }),
+    () => call("deleteTask", { id: t.id }),
     () => { pending = pending.filter((x) => x.id !== t.id); doneRecent = doneRecent.filter((x) => x.id !== t.id); });
 }
 function removeRepeat(r) {
   armed = null;
   write(
-    () => rest("DELETE", "repeats", { query: `id=eq.${r.id}`, prefer: "return=minimal" }),
+    () => call("deleteRepeat", { id: r.id }),
     () => { repeats = repeats.filter((x) => x.id !== r.id); });
   say("Stopped repeating. Tasks already on the list stay.");
 }
@@ -324,10 +310,10 @@ $("addForm").addEventListener("submit", async (ev) => {
   $("addBtn").disabled = true;
   try {
     if (freq !== "none") {
-      await rest("POST", "repeats", { body: { title, urgent, freq, start_date: date, added_by: role }, prefer: "return=minimal" });
+      await call("addRepeat", { title, urgent, freq, start_date: date, added_by: role });
       say(`Repeats: ${freqLabel(freq, date)}, from ${shortDate(date)}.`);
     } else {
-      await rest("POST", "tasks", { body: { title, due_date: date, urgent, added_by: role }, prefer: "return=minimal" });
+      await call("addTask", { title, due_date: date, urgent, added_by: role });
       say(date > today ? `Added for ${shortDate(date)}.` : "Added.");
     }
     $("newTitle").value = ""; $("newUrgent").checked = false; $("newDate").value = today; $("newRepeat").value = "none";
@@ -340,8 +326,8 @@ $("addForm").addEventListener("submit", async (ev) => {
 
 /* ---------- settings ---------- */
 function openSettings() {
-  $("setUrl").value = cfg.supabaseUrl || "";
-  $("setKey").value = cfg.supabaseKey || "";
+  $("setUrl").value = cfg.apiUrl || "";
+  $("setKey").value = cfg.apiToken || "";
   $("setRole").value = role;
   $("setStartup").checked = !!cfg.startup;
   $("startupRow").hidden = !api.isDesktop;
@@ -353,9 +339,9 @@ $("cancelSettings").addEventListener("click", () => $("settingsDlg").close());
 $("settingsForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const url = $("setUrl").value.trim(), key = $("setKey").value.trim();
-  if (!/^https:\/\/[^\s/]+\.supabase\.co\/?$/.test(url)) { $("settingsMsg").textContent = "The address should look like https://xxxx.supabase.co"; return; }
-  if (!key) { $("settingsMsg").textContent = "Paste the database key."; return; }
-  cfg = await api.saveSettings({ supabaseUrl: url, supabaseKey: key, role: $("setRole").value, startup: $("setStartup").checked });
+  if (!/^https:\/\/\S+$/.test(url)) { $("settingsMsg").textContent = "The address should start with https://"; return; }
+  if (!key) { $("settingsMsg").textContent = "Paste the access code."; return; }
+  cfg = await api.saveSettings({ apiUrl: url, apiToken: key, role: $("setRole").value, startup: $("setStartup").checked });
   role = cfg.role || role;
   $("settingsDlg").close();
   loaded = false; render();
@@ -400,22 +386,8 @@ document.addEventListener("focusin", () => { root.classList.remove("dim"); clear
 document.addEventListener("focusout", armFade);
 
 /* ---------- first-time lock screen ---------- */
-async function sha256(s) {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function unseal(code) {
-  try {
-    const r = await fetch("config.enc.json", { cache: "no-store" });
-    if (!r.ok) return null;
-    const j = await r.json();
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: fromB64(j.salt), iterations: 200000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(j.iv) }, key, fromB64(j.data));
-    return JSON.parse(new TextDecoder().decode(pt));
-  } catch { return null; }
-}
+/* The page is served next to api.php, so the address is known; the password is checked on the server, which then hands back the access token. */
+const defaultApi = () => (/^https?:$/.test(location.protocol) ? new URL("api.php", location.href).href : "");
 
 function showLock() {
   $("lock").hidden = false;
@@ -424,10 +396,15 @@ function showLock() {
   $("lockForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const code = $("pw").value.trim();
-    if ((await sha256(code)) !== PASS_HASH) { $("lockMsg").textContent = "That password is not right."; $("pw").select(); return; }
-    const sealed = await unseal(code);
-    const patch = { unlocked: true, role: $("roleFirst").value };
-    if (sealed && sealed.url && sealed.key) { patch.supabaseUrl = sealed.url; patch.supabaseKey = sealed.key; }
+    const apiUrl = cfg.apiUrl || defaultApi();
+    if (!apiUrl) { $("lockMsg").textContent = "Open the app with an internet connection the first time."; return; }
+    let res;
+    try { res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "unlock", password: code }) }); }
+    catch { $("lockMsg").textContent = "Cannot reach the server. Check the internet connection."; return; }
+    if (res.status === 429) { $("lockMsg").textContent = "Too many wrong tries. Please wait 15 minutes."; return; }
+    if (!res.ok) { $("lockMsg").textContent = "That password is not right."; $("pw").select(); return; }
+    const { token } = await res.json();
+    const patch = { unlocked: true, role: $("roleFirst").value, apiUrl, apiToken: token };
     cfg = await api.saveSettings(patch);
     role = cfg.role || role;
     $("lock").hidden = true;

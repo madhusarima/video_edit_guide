@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://kagitham.com https://www.kagitham.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Office Task Tracker</title>
 <link rel="stylesheet" href="style.css">
@@ -93,9 +93,9 @@
 <dialog id="settingsDlg">
   <form method="dialog" id="settingsForm" class="lockbox" autocomplete="off">
     <h1>Settings</h1>
-    <label for="setUrl" class="sub">Database address (Supabase URL)</label>
-    <input type="text" id="setUrl" placeholder="https://xxxx.supabase.co">
-    <label for="setKey" class="sub">Database key (anon public key)</label>
+    <label for="setUrl" class="sub">Address of the shared list</label>
+    <input type="text" id="setUrl" placeholder="https://kagitham.com/…/api.php">
+    <label for="setKey" class="sub">Access code</label>
     <input type="password" id="setKey">
     <label for="setRole" class="sub">This computer is used by</label>
     <select id="setRole">
