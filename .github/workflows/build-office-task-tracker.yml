@@ -1,0 +1,31 @@
+name: Build Office Task Tracker installers
+
+# Run this from the Actions tab ("Run workflow") whenever the desktop shell itself (main.js, preload.js)
+# changes. Changes to the page in office-task-tracker/renderer reach the app without a new installer.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: office-task-tracker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: office-task-tracker-${{ matrix.os }}
+          path: |
+            office-task-tracker/dist/*.exe
+            office-task-tracker/dist/*.dmg
+          if-no-files-found: error

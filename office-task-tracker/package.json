@@ -1,0 +1,27 @@
+{
+  "name": "office-task-tracker",
+  "version": "1.0.0",
+  "description": "A shared daily to-do list for the school office: today's tasks, unfinished work carries forward, urgent tasks in red.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "seal": "node scripts/seal-config.js",
+    "web": "node scripts/serve-web.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "in.school.officetasktracker",
+    "productName": "Office Task Tracker",
+    "files": ["main.js", "preload.js", "renderer/**/*", "package.json"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "mac": { "target": "dmg", "identity": null, "category": "public.app-category.productivity" },
+    "linux": { "target": "AppImage", "category": "Office" }
+  }
+}
