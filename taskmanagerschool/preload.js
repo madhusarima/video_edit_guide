@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("api", {
   setFloat: (on) => ipcRenderer.invoke("window:float", on),
   setCorner: (corner) => ipcRenderer.invoke("window:corner", corner),
   setCollapsed: (on) => ipcRenderer.invoke("window:collapse", !!on),
+  setDim: (on) => ipcRenderer.invoke("window:dim", !!on),
   minimize: () => ipcRenderer.invoke("window:minimize"),
   close: () => ipcRenderer.invoke("window:close"),
 });

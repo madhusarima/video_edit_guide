@@ -7,7 +7,7 @@ const fs = require("fs");
 // the page is bundled as a fallback for when the computer is offline.
 const REMOTE_URL = "https://kagitham.com/tasks/taskmanagerschool/renderer/";
 
-const SIZE = { width: 360, height: 640 };
+const SIZE = { width: 400, height: 760 };
 const MARGIN = 16;
 const TAB = { width: 72, height: 72 };
 const CORNERS = ["bottom_right", "top_right", "top_left", "bottom_left"];
@@ -137,11 +137,18 @@ if (!gotLock) {
   });
   handle("window:collapse", (on) => {
     if (!win || !settings.float) return;
-    const s = on ? TAB : SIZE;
+    const wa = screen.getPrimaryDisplay().workArea;
+    const big = { width: SIZE.width, height: Math.min(wa.height - 2 * MARGIN, 860) };
+    const s = on ? TAB : big;
     const corner = CORNERS.includes(settings.corner) ? settings.corner : "bottom_right";
     win.setMinimumSize(on ? 1 : 300, on ? 1 : 360);
-    win.setBounds({ ...cornerPosition(corner, s.width, s.height), width: s.width, height: s.height });
+    const pos = cornerPosition(corner, s.width, s.height);
+    // shrunk: half of the round button is tucked past the screen edge
+    if (on) pos.x = corner.endsWith("right") ? wa.x + wa.width - s.width / 2 : wa.x - s.width / 2;
+    win.setBounds({ x: Math.round(pos.x), y: Math.round(pos.y), width: s.width, height: s.height });
+    if (!on) win.setOpacity(1);
   });
+  handle("window:dim", (on) => { if (win && settings.float) win.setOpacity(on ? 0.2 : 1); });
   handle("window:minimize", () => { if (win) win.minimize(); });
   handle("window:close", () => { if (win) win.close(); });
 }

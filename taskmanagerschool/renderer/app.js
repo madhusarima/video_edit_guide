@@ -395,6 +395,7 @@ $("adminForm").addEventListener("submit", async (ev) => {
 function openSettings() {
   $("setPop").value = getPrefs().popMin;
   $("setHide").value = getPrefs().hideSec;
+  $("setDim").value = getPrefs().dimSec;
   $("setUrl").value = cfg.apiUrl || "";
   $("setKey").value = cfg.apiToken || "";
   $("setRole").value = role;
@@ -410,7 +411,7 @@ $("settingsForm").addEventListener("submit", async (ev) => {
   const url = $("setUrl").value.trim(), key = $("setKey").value.trim();
   if (!/^https:\/\/\S+$/.test(url)) { $("settingsMsg").textContent = "The address should start with https://"; return; }
   if (!key) { $("settingsMsg").textContent = "Paste the access code."; return; }
-  savePrefs({ popMin: Math.max(0, Math.min(480, Number($("setPop").value) || 0)), hideSec: Math.max(1, Math.min(60, Number($("setHide").value) || 2)) });
+  savePrefs({ popMin: Math.max(0, Math.min(480, Number($("setPop").value) || 0)), hideSec: Math.max(1, Math.min(60, Number($("setHide").value) || 2)), dimSec: Math.max(1, Math.min(120, Number($("setDim").value) || 6)) });
   cfg = await api.saveSettings({ apiUrl: url, apiToken: key, role: $("setRole").value, startup: $("setStartup").checked });
   role = cfg.role || role;
   $("settingsDlg").close();
@@ -468,35 +469,55 @@ function makeFade(rootEl, doc) {
 const armFade = () => { if (!(api.isDesktop && winState.float)) makeFade(root, document).arm(); };
 
 /* ---------- edge button (like Grammarly's "G"): the window shrinks to a small round button; it opens when the mouse reaches it ---------- */
-const getPrefs = () => { try { return { popMin: 60, hideSec: 2, ...JSON.parse(localStorage.getItem("ott-prefs") || "{}") }; } catch { return { popMin: 60, hideSec: 2 }; } };
+const getPrefs = () => { try { return { popMin: 60, hideSec: 2, dimSec: 6, ...JSON.parse(localStorage.getItem("ott-prefs") || "{}") }; } catch { return { popMin: 60, hideSec: 2, dimSec: 6 }; } };
 const savePrefs = (p) => { try { localStorage.setItem("ott-prefs", JSON.stringify(p)); } catch {} };
 const leaveMs = () => Math.max(500, (Number(getPrefs().hideSec) || 2) * 1000);
+const dimMs = () => Math.max(1, Number(getPrefs().dimSec) || 6) * 1000;
 const POP_STAY_MS = 30000; // how long the hourly pop-out stays open
 const dockTabs = [];
-function makeDock(rootEl, doc, resize) {
+function makeDock(rootEl, doc, hooks) {
   const tab = doc.createElement("button");
   tab.type = "button"; tab.className = "dock-tab"; tab.setAttribute("aria-label", "Open the task list");
   tab.innerHTML = '<span class="dt-n">✓</span><span class="dt-l">Tasks</span>';
   doc.body.append(tab); dockTabs.push(tab);
-  let open = true, over = false, timer = null;
+  let open = true, over = false, timer = null, dimTimer = null, dimmed = false;
   const busy = () => {
     const a = doc.activeElement, t = $("newTitle");
     return !!(a && a.matches && a.matches("input,select")) || $("settingsDlg").open || !!(t && t.value.trim());
   };
-  const set = (o) => { if (o === open) return; open = o; rootEl.classList.toggle("collapsed", !o); resize(o); };
+  const setDim = (d) => {
+    if (d === dimmed) return; dimmed = d;
+    rootEl.classList.toggle("dim", d);
+    if (hooks.dim) hooks.dim(d);
+  };
+  /* open or shrink; if the browser refuses to resize the window, go back to how it was */
+  const set = async (o) => {
+    if (o === open) return;
+    open = o; rootEl.classList.toggle("collapsed", !o);
+    if (o) setDim(false);
+    const ok = await hooks.resize(o);
+    if (ok === false) {
+      open = !o; rootEl.classList.toggle("collapsed", o);
+      tab.querySelector(".dt-l").textContent = o ? "Click" : "Tasks";
+    } else tab.querySelector(".dt-l").textContent = "Tasks";
+  };
   const arm = (ms) => {
     clearTimeout(timer);
     timer = setTimeout(() => { if (over) return; if (busy()) arm(leaveMs()); else set(false); }, ms);
   };
-  rootEl.addEventListener("mouseenter", () => { over = true; clearTimeout(timer); set(true); });
-  rootEl.addEventListener("mouseleave", () => { over = false; arm(leaveMs()); });
+  const armDim = () => {
+    clearTimeout(dimTimer);
+    dimTimer = setTimeout(() => { if (!over && !open) setDim(true); else if (!over) armDim(); }, dimMs());
+  };
+  rootEl.addEventListener("mouseenter", () => { over = true; clearTimeout(timer); clearTimeout(dimTimer); setDim(false); set(true); });
+  rootEl.addEventListener("mouseleave", () => { over = false; arm(leaveMs()); armDim(); });
   tab.addEventListener("click", () => set(true));
-  doc.addEventListener("focusout", () => { if (!over) arm(leaveMs()); });
+  doc.addEventListener("focusout", () => { if (!over) { arm(leaveMs()); armDim(); } });
   return {
-    arm: () => arm(FADE_MS),
+    arm: () => { arm(FADE_MS); armDim(); },
     collapse: () => set(false),
-    pop: () => { set(true); if (!over) arm(POP_STAY_MS); },
-    stop: () => { clearTimeout(timer); tab.remove(); dockTabs.splice(dockTabs.indexOf(tab), 1); rootEl.classList.remove("collapsed"); },
+    pop: () => { set(true); if (!over) { arm(POP_STAY_MS); armDim(); } },
+    stop: () => { clearTimeout(timer); clearTimeout(dimTimer); tab.remove(); dockTabs.splice(dockTabs.indexOf(tab), 1); rootEl.classList.remove("collapsed", "dim"); },
   };
 }
 function updateTabs(n, urgent) {
@@ -510,11 +531,12 @@ let desktopDock = null;
 /* ---------- floating mini window in the browser (Chrome / Edge 116 or newer) ---------- */
 let pipFade = null;
 const getPipCorner = () => { try { return localStorage.getItem("ott-corner") || "bottom_right"; } catch { return "bottom_right"; } };
-function placePip() {
+function placePip(tuck) {
   if (!pipWin) return;
   const c = getPipCorner(), m = 16;
   const w = pipWin.outerWidth, h = pipWin.outerHeight;
-  const x = (screen.availLeft || 0) + (c.endsWith("right") ? screen.availWidth - w - m : m);
+  const edge = tuck ? -Math.round(w / 2) : m; // when shrunk, half of the button hides past the screen edge (if the browser allows it)
+  const x = (screen.availLeft || 0) + (c.endsWith("right") ? screen.availWidth - w - edge : edge);
   const y = (screen.availTop || 0) + (c.startsWith("bottom") ? screen.availHeight - h - m : m);
   try { pipWin.moveTo(x, y); } catch { /* the browser may refuse; the window can be dragged */ }
 }
@@ -536,11 +558,16 @@ function setupPip() {
       note.hidden = false;
       $("floatBtn").textContent = "Dock";
       cornerBtn.hidden = false; cornerBtn.textContent = "Corner: " + (NORMAL_LABELS.find((c) => c[0] === getPipCorner()) || NORMAL_LABELS[0])[1];
-      const big = { w: 360, h: 640 }, small = { w: 150, h: 120 };
-      pipFade = makeDock(w.document.documentElement, w.document, (o) => {
-        const s = o ? big : small;
-        try { w.resizeTo(s.w, s.h); } catch { /* some browsers only allow this after a click */ }
-        placePip();
+      pipFade = makeDock(w.document.documentElement, w.document, {
+        resize: async (o) => {
+          const bw = w.outerWidth, bh = w.outerHeight;
+          const s = o ? { w: 400, h: Math.min(screen.availHeight - 60, 860) } : { w: 120, h: 120 };
+          try { w.resizeTo(s.w, s.h); } catch { return false; } // some browsers only allow this after a click
+          await new Promise((r) => setTimeout(r, 250));
+          if (w.outerWidth === bw && w.outerHeight === bh && (bw !== s.w || bh !== s.h)) return false;
+          placePip(!o);
+          return true;
+        },
       });
       pipFade.arm();
       placePip();
@@ -590,7 +617,7 @@ function startApp() {
   setupPip();
   armFade();
   if (api.isDesktop && winState.float) {
-    desktopDock = makeDock(root, document, (o) => api.setCollapsed(!o));
+    desktopDock = makeDock(root, document, { resize: (o) => { api.setCollapsed(!o); return true; }, dim: (d) => api.setDim(d) });
     desktopDock.arm();
   }
   render();
