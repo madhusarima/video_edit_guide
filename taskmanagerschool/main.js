@@ -149,14 +149,28 @@ if (!gotLock) {
     if (on) pos.x = corner.endsWith("right") ? wa.x + wa.width - s.width : wa.x;
     const target = { x: Math.round(pos.x), y: Math.round(pos.y), width: s.width, height: s.height };
     win.setBounds(target);
-    // some systems adjust the size on the first try; make sure it really got there
-    setTimeout(() => {
-      if (!win) return;
-      const b = win.getBounds();
-      if (b.width !== target.width || b.height !== target.height) { win.setSize(target.width, target.height); win.setPosition(target.x, target.y); }
-    }, 80);
     if (!on) win.setOpacity(1);
-    win.setMinimumSize(on ? 1 : 300, on ? 1 : 360);
+    // some systems adjust the size on the first try; try harder and report what really happened
+    return new Promise((resolve) => {
+      const w = win;
+      const ok = () => { const b = w.getBounds(); return Math.abs(b.width - target.width) < 3 && Math.abs(b.height - target.height) < 3; };
+      const steps = [
+        () => { w.setSize(target.width, target.height); w.setPosition(target.x, target.y); },
+        () => { w.setContentSize(target.width, target.height); w.setPosition(target.x, target.y); },
+        () => { w.hide(); w.setBounds(target); w.showInactive(); },
+      ];
+      let i = 0;
+      const check = () => {
+        if (w.isDestroyed()) return resolve(null);
+        if (ok() || i >= steps.length) {
+          if (!w.isDestroyed()) w.setMinimumSize(on ? 1 : 300, on ? 1 : 360);
+          return resolve({ want: [target.width, target.height], got: [w.getBounds().width, w.getBounds().height], tries: i });
+        }
+        steps[i++]();
+        setTimeout(check, 120);
+      };
+      setTimeout(check, 120);
+    });
   });
   handle("window:dim", (on) => { if (win && settings.float) win.setOpacity(on ? 0.1 : 1); });
   handle("window:minimize", () => { if (win) win.minimize(); });

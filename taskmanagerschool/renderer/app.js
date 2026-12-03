@@ -393,6 +393,7 @@ $("adminForm").addEventListener("submit", async (ev) => {
   } catch { $("adminMsg").textContent = "Cannot reach the server."; }
 });
 function openSettings() {
+  $("winInfo").textContent = window.__shrink ? "Window check: " + JSON.stringify(window.__shrink) : "";
   $("setPop").value = getPrefs().popMin;
   $("setHide").value = getPrefs().hideSec;
   $("setDim").value = getPrefs().dimSec;
@@ -622,7 +623,7 @@ function startApp() {
   setupPip();
   armFade();
   if (canDock()) {
-    desktopDock = makeDock(root, document, { resize: (o) => { api.setCollapsed(!o); return true; }, dim: (d) => api.setDim(d) });
+    desktopDock = makeDock(root, document, { resize: (o) => { Promise.resolve(api.setCollapsed(!o)).then((r) => { window.__shrink = r; }).catch((e) => { window.__shrink = { error: String(e) }; }); return true; }, dim: (d) => api.setDim(d) });
     desktopDock.arm();
   }
   render();
