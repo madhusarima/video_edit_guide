@@ -5,7 +5,7 @@ const fs = require("fs");
 // The app window shows the page from the school website (kagitham.com), which is updated from this
 // GitHub repository, so a change to the repository shows up the next time the app opens. A copy of
 // the page is bundled as a fallback for when the computer is offline.
-const REMOTE_URL = "https://kagitham.com/tasks/office-task-tracker/renderer/";
+const REMOTE_URL = "https://kagitham.com/tasks/taskmanagerschool/renderer/";
 
 const SIZE = { width: 360, height: 640 };
 const MARGIN = 16;

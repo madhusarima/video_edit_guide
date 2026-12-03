@@ -1,5 +1,5 @@
 {
-  "name": "office-task-tracker",
+  "name": "taskmanagerschool",
   "version": "1.0.0",
   "description": "A shared daily to-do list for the school office: today's tasks, unfinished work carries forward, urgent tasks in red.",
   "main": "main.js",

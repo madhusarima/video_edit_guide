@@ -1,7 +1,7 @@
-name: Build Office Task Tracker installers
+name: Build Task Manager School installers
 
 # Run this from the Actions tab ("Run workflow") whenever the desktop shell itself (main.js, preload.js)
-# changes. Changes to the page in office-task-tracker/renderer reach the app without a new installer.
+# changes. Changes to the page in taskmanagerschool/renderer reach the app without a new installer.
 on:
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     defaults:
       run:
-        working-directory: office-task-tracker
+        working-directory: taskmanagerschool
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,8 +24,8 @@ jobs:
       - run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
-          name: office-task-tracker-${{ matrix.os }}
+          name: taskmanagerschool-${{ matrix.os }}
           path: |
-            office-task-tracker/dist/*.exe
-            office-task-tracker/dist/*.dmg
+            taskmanagerschool/dist/*.exe
+            taskmanagerschool/dist/*.dmg
           if-no-files-found: error
