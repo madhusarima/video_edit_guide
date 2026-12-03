@@ -121,5 +121,5 @@ html.float.collapsed .dock-tab, html.pip.collapsed .dock-tab { width: 100vmin; h
 
 .task.head { grid-template-columns: auto minmax(0, 1fr) auto; border-style: dashed; }
 .bell { width: 24px; text-align: center; font-size: 16px; line-height: 24px; }
-html.pip.collapsed.dim .dock-tab { opacity: .2; }
+html.pip.collapsed.dim .dock-tab { opacity: .1; }
 html.pip.collapsed .dock-tab { border-radius: 50%; }

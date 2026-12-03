@@ -148,7 +148,7 @@ if (!gotLock) {
     win.setBounds({ x: Math.round(pos.x), y: Math.round(pos.y), width: s.width, height: s.height });
     if (!on) win.setOpacity(1);
   });
-  handle("window:dim", (on) => { if (win && settings.float) win.setOpacity(on ? 0.2 : 1); });
+  handle("window:dim", (on) => { if (win && settings.float) win.setOpacity(on ? 0.1 : 1); });
   handle("window:minimize", () => { if (win) win.minimize(); });
   handle("window:close", () => { if (win) win.close(); });
 }
