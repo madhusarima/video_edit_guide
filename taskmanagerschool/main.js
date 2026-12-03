@@ -9,7 +9,7 @@ const REMOTE_URL = "https://kagitham.com/tasks/taskmanagerschool/renderer/";
 
 const SIZE = { width: 400, height: 760 };
 const MARGIN = 16;
-const TAB = { width: 72, height: 72 };
+const TAB = { width: 44, height: 88 }; // a half-circle button flush against the screen edge
 const CORNERS = ["bottom_right", "top_right", "top_left", "bottom_left"];
 
 let win = null;
@@ -141,12 +141,22 @@ if (!gotLock) {
     const big = { width: SIZE.width, height: Math.min(wa.height - 2 * MARGIN, 860) };
     const s = on ? TAB : big;
     const corner = CORNERS.includes(settings.corner) ? settings.corner : "bottom_right";
-    win.setMinimumSize(on ? 1 : 300, on ? 1 : 360);
+    win.setResizable(true);
+    win.setMinimumSize(1, 1);
+    win.setMaximumSize(10000, 10000);
     const pos = cornerPosition(corner, s.width, s.height);
-    // shrunk: half of the round button is tucked past the screen edge
-    if (on) pos.x = corner.endsWith("right") ? wa.x + wa.width - s.width / 2 : wa.x - s.width / 2;
-    win.setBounds({ x: Math.round(pos.x), y: Math.round(pos.y), width: s.width, height: s.height });
+    // shrunk: the button sits flush against the screen edge (drawn as a half circle by the page)
+    if (on) pos.x = corner.endsWith("right") ? wa.x + wa.width - s.width : wa.x;
+    const target = { x: Math.round(pos.x), y: Math.round(pos.y), width: s.width, height: s.height };
+    win.setBounds(target);
+    // some systems adjust the size on the first try; make sure it really got there
+    setTimeout(() => {
+      if (!win) return;
+      const b = win.getBounds();
+      if (b.width !== target.width || b.height !== target.height) { win.setSize(target.width, target.height); win.setPosition(target.x, target.y); }
+    }, 80);
     if (!on) win.setOpacity(1);
+    win.setMinimumSize(on ? 1 : 300, on ? 1 : 360);
   });
   handle("window:dim", (on) => { if (win && settings.float) win.setOpacity(on ? 0.1 : 1); });
   handle("window:minimize", () => { if (win) win.minimize(); });

@@ -117,9 +117,12 @@ html.collapsed .dock-tab { display: flex; flex-direction: column; align-items: c
 html.collapsed .dock-tab.has-urgent { background: #c43b3b; color: #fff; }
 .dock-tab .dt-n { font-size: 22px; font-weight: 800; line-height: 1; }
 .dock-tab .dt-l { font-size: 10px; font-weight: 600; letter-spacing: .04em; }
-html.float.collapsed .dock-tab, html.pip.collapsed .dock-tab { width: 100vmin; height: 100vmin; }
 
 .task.head { grid-template-columns: auto minmax(0, 1fr) auto; border-style: dashed; }
 .bell { width: 24px; text-align: center; font-size: 16px; line-height: 24px; }
 html.pip.collapsed.dim .dock-tab { opacity: .1; }
-html.pip.collapsed .dock-tab { border-radius: 50%; }
+/* the shrunk button is a half circle against the screen edge */
+html.collapsed .dock-tab { border-radius: 999px 0 0 999px; min-height: 0; box-shadow: none; }
+html[data-side="left"].collapsed .dock-tab { border-radius: 0 999px 999px 0; }
+html.collapsed .dock-tab .dt-n { font-size: 18px; }
+html.collapsed .dock-tab .dt-l { font-size: 9px; }

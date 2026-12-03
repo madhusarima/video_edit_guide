@@ -424,6 +424,7 @@ const cornerName = () => (NORMAL_LABELS.find((c) => c[0] === winState.corner) ||
 function showWindowControls() {
   if (!api.isDesktop) return;
   root.classList.toggle("float", !!winState.float);
+  root.dataset.side = String(winState.corner || "bottom_right").endsWith("left") ? "left" : "right";
   $("pinBtn").hidden = false;
   $("pinBtn").setAttribute("aria-pressed", String(!!winState.float));
   $("pinBtn").textContent = winState.float ? "Pinned ✓" : "Pin to corner";
@@ -438,6 +439,7 @@ $("cornerBtn").addEventListener("click", async () => {
     const j = NORMAL_LABELS.findIndex((c) => c[0] === getPipCorner());
     const next = NORMAL_LABELS[(j + 1) % NORMAL_LABELS.length];
     try { localStorage.setItem("ott-corner", next[0]); } catch {}
+    pipWin.document.documentElement.dataset.side = next[0].endsWith("left") ? "left" : "right";
     $("cornerBtn").textContent = "Corner: " + next[1];
     placePip();
     return;
@@ -445,6 +447,7 @@ $("cornerBtn").addEventListener("click", async () => {
   const i = NORMAL_LABELS.findIndex((c) => c[0] === winState.corner);
   winState.corner = NORMAL_LABELS[(i + 1) % NORMAL_LABELS.length][0];
   await api.setCorner(winState.corner);
+  root.dataset.side = winState.corner.endsWith("left") ? "left" : "right";
   showWindowControls();
 });
 $("minBtn").addEventListener("click", () => api.minimize());
@@ -554,6 +557,7 @@ function setupPip() {
       w.document.head.appendChild(l);
       w.document.title = "Office Task Tracker";
       w.document.documentElement.classList.add("pip");
+      w.document.documentElement.dataset.side = getPipCorner().endsWith("left") ? "left" : "right";
       w.document.body.append(app);
       note.hidden = false;
       $("floatBtn").textContent = "Dock";
