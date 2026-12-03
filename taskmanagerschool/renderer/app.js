@@ -469,7 +469,8 @@ function makeFade(rootEl, doc) {
   doc.addEventListener("focusout", arm);
   return { arm, stop: () => { clearTimeout(timer); rootEl.classList.remove("dim"); } };
 }
-const armFade = () => { if (!(api.isDesktop && winState.float)) makeFade(root, document).arm(); };
+const canDock = () => !!(api.isDesktop && winState.float && api.setCollapsed && api.setDim); // an older installed app has no shrink support
+const armFade = () => { if (!canDock()) makeFade(root, document).arm(); };
 
 /* ---------- edge button (like Grammarly's "G"): the window shrinks to a small round button; it opens when the mouse reaches it ---------- */
 const getPrefs = () => { try { return { popMin: 60, hideSec: 2, dimSec: 6, ...JSON.parse(localStorage.getItem("ott-prefs") || "{}") }; } catch { return { popMin: 60, hideSec: 2, dimSec: 6 }; } };
@@ -620,7 +621,7 @@ function startApp() {
   showWindowControls();
   setupPip();
   armFade();
-  if (api.isDesktop && winState.float) {
+  if (canDock()) {
     desktopDock = makeDock(root, document, { resize: (o) => { api.setCollapsed(!o); return true; }, dim: (d) => api.setDim(d) });
     desktopDock.arm();
   }
