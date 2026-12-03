@@ -6,7 +6,8 @@ const POLL_MS = 8000;
 const FADE_MS = 8000;
 const NORMAL_LABELS = [["bottom_right", "Bottom right"], ["top_right", "Top right"], ["top_left", "Top left"], ["bottom_left", "Bottom left"]];
 
-const $ = (id) => document.getElementById(id);
+let pipWin = null; // the floating mini window opened from a browser, if any
+const $ = (id) => document.getElementById(id) || (pipWin && pipWin.document.getElementById(id));
 const root = document.documentElement;
 
 /* In a browser (no desktop app) settings live in localStorage and the window controls do nothing. */
@@ -363,6 +364,14 @@ function showWindowControls() {
 }
 $("pinBtn").addEventListener("click", () => api.setFloat(!winState.float)); // the window is rebuilt and the page reloads
 $("cornerBtn").addEventListener("click", async () => {
+  if (pipWin) {
+    const j = NORMAL_LABELS.findIndex((c) => c[0] === getPipCorner());
+    const next = NORMAL_LABELS[(j + 1) % NORMAL_LABELS.length];
+    try { localStorage.setItem("ott-corner", next[0]); } catch {}
+    $("cornerBtn").textContent = "Corner: " + next[1];
+    placePip();
+    return;
+  }
   const i = NORMAL_LABELS.findIndex((c) => c[0] === winState.corner);
   winState.corner = NORMAL_LABELS[(i + 1) % NORMAL_LABELS.length][0];
   await api.setCorner(winState.corner);
@@ -372,18 +381,63 @@ $("minBtn").addEventListener("click", () => api.minimize());
 $("closeBtn").addEventListener("click", () => api.close());
 
 /* fade to 30% (70% see-through) after 8 s with the mouse away; solid again as soon as the mouse is over it */
-let over = false, fadeTimer = null;
-function armFade() {
-  clearTimeout(fadeTimer);
-  fadeTimer = setTimeout(() => {
-    const a = document.activeElement;
-    if (!over && !(a && a.matches && a.matches("input,select")) && !$("settingsDlg").open) root.classList.add("dim");
-  }, FADE_MS);
+function makeFade(rootEl, doc) {
+  let over = false, timer = null;
+  const arm = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const a = doc.activeElement;
+      if (!over && !(a && a.matches && a.matches("input,select")) && !$("settingsDlg").open) rootEl.classList.add("dim");
+    }, FADE_MS);
+  };
+  rootEl.addEventListener("mouseenter", () => { over = true; rootEl.classList.remove("dim"); clearTimeout(timer); });
+  rootEl.addEventListener("mouseleave", () => { over = false; arm(); });
+  doc.addEventListener("focusin", () => { rootEl.classList.remove("dim"); clearTimeout(timer); });
+  doc.addEventListener("focusout", arm);
+  return { arm, stop: () => { clearTimeout(timer); rootEl.classList.remove("dim"); } };
 }
-root.addEventListener("mouseenter", () => { over = true; root.classList.remove("dim"); clearTimeout(fadeTimer); });
-root.addEventListener("mouseleave", () => { over = false; armFade(); });
-document.addEventListener("focusin", () => { root.classList.remove("dim"); clearTimeout(fadeTimer); });
-document.addEventListener("focusout", armFade);
+const armFade = makeFade(root, document).arm;
+
+/* ---------- floating mini window in the browser (Chrome / Edge 116 or newer) ---------- */
+let pipFade = null;
+const getPipCorner = () => { try { return localStorage.getItem("ott-corner") || "bottom_right"; } catch { return "bottom_right"; } };
+function placePip() {
+  if (!pipWin) return;
+  const c = getPipCorner(), m = 16;
+  const w = pipWin.outerWidth, h = pipWin.outerHeight;
+  const x = (screen.availLeft || 0) + (c.endsWith("right") ? screen.availWidth - w - m : m);
+  const y = (screen.availTop || 0) + (c.startsWith("bottom") ? screen.availHeight - h - m : m);
+  try { pipWin.moveTo(x, y); } catch { /* the browser may refuse; the window can be dragged */ }
+}
+function setupPip() {
+  if (api.isDesktop || !("documentPictureInPicture" in window)) return;
+  $("floatBtn").hidden = false;
+  $("floatBtn").addEventListener("click", async () => {
+    if (pipWin) { pipWin.close(); return; }
+    try {
+      const w = await window.documentPictureInPicture.requestWindow({ width: 360, height: 640 });
+      const app = $("app"), note = $("floatNote"), cornerBtn = $("cornerBtn");
+      pipWin = w;
+      const link = document.querySelector('link[rel="stylesheet"]');
+      const l = w.document.createElement("link"); l.rel = "stylesheet"; l.href = link.href;
+      w.document.head.appendChild(l);
+      w.document.title = "Office Task Tracker";
+      w.document.documentElement.classList.add("pip");
+      w.document.body.append(app);
+      note.hidden = false;
+      $("floatBtn").textContent = "Dock";
+      cornerBtn.hidden = false; cornerBtn.textContent = "Corner: " + (NORMAL_LABELS.find((c) => c[0] === getPipCorner()) || NORMAL_LABELS[0])[1];
+      pipFade = makeFade(w.document.documentElement, w.document); pipFade.arm();
+      placePip();
+      w.addEventListener("pagehide", () => {
+        note.after(app); // bring the list back into this page
+        pipWin = null; note.hidden = true;
+        if (pipFade) pipFade.stop();
+        $("floatBtn").textContent = "Float"; $("cornerBtn").hidden = true;
+      });
+    } catch (e) { say("This browser could not open the floating window."); }
+  });
+}
 
 /* ---------- first-time lock screen ---------- */
 /* The page is served next to api.php, so the address is known; the password is checked on the server, which then hands back the access token. */
@@ -418,6 +472,7 @@ function startApp() {
   $("newDate").value = today;
   updateRepeatLabels();
   showWindowControls();
+  setupPip();
   armFade();
   render();
   if (!configured()) openSettings(); else refresh();

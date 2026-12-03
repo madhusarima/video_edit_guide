@@ -25,7 +25,8 @@ The app asks for the install password, then whether this computer is used by the
 
 ## Installing
 - **On a computer, in the desktop app:** get the installer from **Actions > Build Task Manager School installers** (download the Windows `.exe` or Mac `.dmg` from the run's Artifacts). Windows may say "unknown publisher": choose **More info > Run anyway**. On a Mac, right-click the app and choose **Open** the first time.
-- **No install at all:** open https://kagitham.com/tasks/taskmanagerschool/renderer/ in Chrome or Edge. Use the browser's "Install" option for an icon. The pin, corner and fade work only in the desktop app.
+- **No install at all (works even when Windows "Smart App Control" blocks the installer):** open https://kagitham.com/tasks/taskmanagerschool/renderer/ in Chrome or Edge 116 or newer. Press **Float** to open the list in a small window that stays on top of everything. It fades to a pale colour after 8 seconds with the mouse away and is solid again when the mouse is over it. **Corner** tries to move it to a screen corner; if the browser refuses, drag the window. Keep the original tab open (it can be in the background). **Dock** brings the list back into the tab. The browser's "Install" option gives an icon on the desktop.
+- The corner pin and the true see-through fade need the desktop app above.
 
 ## Changing the app later
 - **How the list looks or works** (`renderer/`): push to the repository, then update the website copy (see below). The app shows it the next time it opens.

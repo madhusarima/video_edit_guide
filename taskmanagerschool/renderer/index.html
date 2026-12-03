@@ -33,6 +33,7 @@
       <div class="sub" id="counts">Loading tasks…</div>
     </div>
     <div class="tools">
+      <button class="pill" id="floatBtn" type="button" hidden>Float</button>
       <button class="pill" id="pinBtn" type="button" aria-pressed="false" hidden>Pin to corner</button>
       <button class="pill" id="cornerBtn" type="button" hidden>Corner: Bottom right</button>
       <button class="pill" id="settingsBtn" type="button" aria-label="Settings">Settings</button>
@@ -89,6 +90,8 @@
     <ul class="list" id="repList"></ul>
   </details>
 </div>
+
+<div class="note info" id="floatNote" hidden>The list is showing in the floating window. Close that window, or press Dock, to bring it back here. Keep this tab open.</div>
 
 <dialog id="settingsDlg">
   <form method="dialog" id="settingsForm" class="lockbox" autocomplete="off">

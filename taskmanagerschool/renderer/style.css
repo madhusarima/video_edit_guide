@@ -38,6 +38,8 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
 .note { background: var(--card); border: 1px dashed var(--urgent-edge); border-radius: 10px; padding: 10px 12px; color: var(--urgent-ink); font-size: 13px; }
 
+.note.info { color: var(--muted); border-color: var(--line); margin: 14px; }
+
 form.add { display: grid; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .row > * { min-width: 0; }
@@ -96,4 +98,9 @@ html.float .wrap { max-width: none; height: 100%; margin: 0; padding: 12px; over
 html.float.dim .wrap { opacity: .3; }
 html.float header { -webkit-app-region: drag; cursor: move; }
 html.float header button { -webkit-app-region: no-drag; cursor: pointer; }
+/* floating mini window opened from the browser (Chrome / Edge): fades to 30% after 8 s, solid on hover */
+html.pip, html.pip body { height: 100%; }
+html.pip body { padding: 0; }
+html.pip .wrap { max-width: none; margin: 0; padding: 12px; min-height: 100%; }
+html.pip.dim .wrap { opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .bar > i, .wrap { transition: none; } }
