@@ -43,7 +43,7 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 form.add { display: grid; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .row > * { min-width: 0; }
-input[type="text"], input[type="date"], input[type="password"], select {
+input[type="text"], input[type="date"], input[type="time"], input[type="password"], select {
   background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink);
 }
 input[type="text"] { flex: 1 1 160px; }
@@ -104,3 +104,17 @@ html.pip body { padding: 0; }
 html.pip .wrap { max-width: none; margin: 0; padding: 12px; min-height: 100%; }
 html.pip.dim .wrap { opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .bar > i, .wrap { transition: none; } }
+
+/* time-of-day headings in today's list and time chips */
+.divider { list-style: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 6px 2px 0; }
+.tag.time { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* edge button shown instead of the full window (Grammarly-style) */
+.dock-tab { display: none; }
+html.collapsed .wrap { display: none; }
+html.collapsed, html.collapsed body { background: transparent; height: 100%; overflow: hidden; }
+html.collapsed body { padding: 0; }
+html.collapsed .dock-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 56px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 10px rgba(0,0,0,.35); cursor: pointer; }
+html.collapsed .dock-tab.has-urgent { background: #c43b3b; color: #fff; }
+.dock-tab .dt-n { font-size: 22px; font-weight: 800; line-height: 1; }
+.dock-tab .dt-l { font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+html.float.collapsed .dock-tab, html.pip.collapsed .dock-tab { width: 100vmin; height: 100vmin; }

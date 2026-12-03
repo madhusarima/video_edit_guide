@@ -9,6 +9,7 @@ const REMOTE_URL = "https://kagitham.com/tasks/taskmanagerschool/renderer/";
 
 const SIZE = { width: 360, height: 640 };
 const MARGIN = 16;
+const TAB = { width: 72, height: 72 };
 const CORNERS = ["bottom_right", "top_right", "top_left", "bottom_left"];
 
 let win = null;
@@ -133,6 +134,13 @@ if (!gotLock) {
       const { x, y } = cornerPosition(corner, w, h);
       win.setPosition(x, y);
     }
+  });
+  handle("window:collapse", (on) => {
+    if (!win || !settings.float) return;
+    const s = on ? TAB : SIZE;
+    const corner = CORNERS.includes(settings.corner) ? settings.corner : "bottom_right";
+    win.setMinimumSize(on ? 1 : 300, on ? 1 : 360);
+    win.setBounds({ ...cornerPosition(corner, s.width, s.height), width: s.width, height: s.height });
   });
   handle("window:minimize", () => { if (win) win.minimize(); });
   handle("window:close", () => { if (win) win.close(); });

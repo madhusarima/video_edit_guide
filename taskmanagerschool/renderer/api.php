@@ -27,6 +27,7 @@ try {
   ]);
 } catch (Exception $e) { fail(500, 'database unavailable'); }
 
+function time_ok($t) { return is_string($t) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $t) ? $t : null; }
 $mysql = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
 $db->exec('CREATE TABLE IF NOT EXISTS repeats (
   id VARCHAR(36) PRIMARY KEY, title VARCHAR(200) NOT NULL, urgent TINYINT NOT NULL DEFAULT 0,
@@ -39,6 +40,11 @@ $db->exec('CREATE TABLE IF NOT EXISTS tasks (
   created_at BIGINT NOT NULL, UNIQUE (repeat_id, due_date)' . ($mysql ? ', INDEX tasks_done_idx (done, done_on)' : '') . ')');
 if (!$mysql) $db->exec('CREATE INDEX IF NOT EXISTS tasks_done_idx ON tasks (done, done_on)');
 
+// Older installs have no time column yet; add it once.
+foreach (['tasks', 'repeats'] as $tb) {
+  try { $db->query("SELECT due_time FROM $tb LIMIT 1")->fetchAll(); }
+  catch (Exception $e) { $db->exec("ALTER TABLE $tb ADD COLUMN due_time VARCHAR(5) NULL"); }
+}
 $db->exec('CREATE TABLE IF NOT EXISTS attempts (ip VARCHAR(45) PRIMARY KEY, n INT NOT NULL, t BIGINT NOT NULL)');
 
 // First-time install password. Right password: hand back the access token. Five wrong tries lock that address for 15 minutes.
@@ -87,16 +93,16 @@ switch ($op) {
   case 'addTask': {
     $title = str($in['title'] ?? '', 200);
     if ($title === '' || !date_ok($in['due_date'] ?? null)) fail(400, 'title and date needed');
-    $s = $db->prepare('INSERT INTO tasks (id, title, due_date, urgent, added_by, created_at) VALUES (?,?,?,?,?,?)');
-    $s->execute([uid(), $title, $in['due_date'], empty($in['urgent']) ? 0 : 1, role_ok($in['added_by'] ?? ''), now_ms()]);
+    $s = $db->prepare('INSERT INTO tasks (id, title, due_date, due_time, urgent, added_by, created_at) VALUES (?,?,?,?,?,?,?)');
+    $s->execute([uid(), $title, $in['due_date'], time_ok($in['due_time'] ?? null), empty($in['urgent']) ? 0 : 1, role_ok($in['added_by'] ?? ''), now_ms()]);
     echo json_encode(['ok' => true]);
     break;
   }
   case 'addRepeat': {
     $title = str($in['title'] ?? '', 200);
     if ($title === '' || !date_ok($in['start_date'] ?? null) || !in_array($in['freq'] ?? '', ['daily', 'weekdays', 'weekly', 'monthly'], true)) fail(400, 'bad repeat');
-    $s = $db->prepare('INSERT INTO repeats (id, title, urgent, freq, start_date, added_by, created_at) VALUES (?,?,?,?,?,?,?)');
-    $s->execute([uid(), $title, empty($in['urgent']) ? 0 : 1, $in['freq'], $in['start_date'], role_ok($in['added_by'] ?? ''), now_ms()]);
+    $s = $db->prepare('INSERT INTO repeats (id, title, due_time, urgent, freq, start_date, added_by, created_at) VALUES (?,?,?,?,?,?,?,?)');
+    $s->execute([uid(), $title, time_ok($in['due_time'] ?? null), empty($in['urgent']) ? 0 : 1, $in['freq'], $in['start_date'], role_ok($in['added_by'] ?? ''), now_ms()]);
     echo json_encode(['ok' => true]);
     break;
   }
@@ -130,8 +136,8 @@ switch ($op) {
     $q = $db->prepare('SELECT * FROM repeats WHERE id = ?'); $q->execute([$rid]);
     $r = $q->fetch();
     if (!$r) fail(404, 'no such repeat');
-    $ins = $db->prepare('INSERT ' . ($mysql ? 'IGNORE' : 'OR IGNORE') . ' INTO tasks (id, title, due_date, urgent, added_by, repeat_id, repeat_label, created_at) VALUES (?,?,?,?,?,?,?,?)');
-    $ins->execute([uid(), $r['title'], $in['due_date'], (int)$r['urgent'], $r['added_by'], $rid, str($in['repeat_label'] ?? '', 80), now_ms()]);
+    $ins = $db->prepare('INSERT ' . ($mysql ? 'IGNORE' : 'OR IGNORE') . ' INTO tasks (id, title, due_date, due_time, urgent, added_by, repeat_id, repeat_label, created_at) VALUES (?,?,?,?,?,?,?,?,?)');
+    $ins->execute([uid(), $r['title'], $in['due_date'], $r['due_time'], (int)$r['urgent'], $r['added_by'], $rid, str($in['repeat_label'] ?? '', 80), now_ms()]);
     $db->prepare('UPDATE repeats SET last_made = ? WHERE id = ?')->execute([$in['due_date'], $rid]);
     echo json_encode(['ok' => true]);
     break;

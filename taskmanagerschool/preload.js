@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld("api", {
   getWindowState: () => ipcRenderer.invoke("window:state"),
   setFloat: (on) => ipcRenderer.invoke("window:float", on),
   setCorner: (corner) => ipcRenderer.invoke("window:corner", corner),
+  setCollapsed: (on) => ipcRenderer.invoke("window:collapse", !!on),
   minimize: () => ipcRenderer.invoke("window:minimize"),
   close: () => ipcRenderer.invoke("window:close"),
 });

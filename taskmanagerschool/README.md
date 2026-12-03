@@ -37,3 +37,9 @@ The app asks for the install password, then whether this computer is used by the
 ## Notes
 - The password is a short number, so it stops accidental use rather than a determined person. Everything is also protected by a long access code the server only hands out after the password is right.
 - Run it on your own computer for testing: `npm install`, then `npm start` (desktop app).
+
+
+## Edge button and task times
+
+- **Float / Pin to corner**: after a few seconds with the mouse away, the window shrinks to a small round button at the screen corner (like Grammarly's "G"). It shows the number of tasks left and turns red when something is urgent. Move the mouse onto it to open the list; move away and it shrinks again. Typing in the box keeps it open.
+- **Task time**: the add form has an optional time. Today's list is grouped Carried forward / Morning / Afternoon / Evening / Anytime today and sorted by time. A task whose time has passed shows its time in bold.

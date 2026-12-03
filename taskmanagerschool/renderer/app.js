@@ -86,8 +86,8 @@ async function call(op, payload = {}) {
   if (!res.ok) throw new Error(res.status + " " + (await res.text().catch(() => "")));
   return res.json();
 }
-const mapTask = (r) => ({ id: r.id, title: r.title, date: r.due_date, urgent: !!r.urgent, done: !!r.done, doneOn: r.done_on, by: r.added_by, createdAt: Number(r.created_at) || 0, repeatLabel: r.repeat_label });
-const mapRepeat = (r) => ({ id: r.id, title: r.title, urgent: !!r.urgent, freq: r.freq, startDate: r.start_date, lastMade: r.last_made, by: r.added_by, createdAt: Number(r.created_at) || 0 });
+const mapTask = (r) => ({ id: r.id, title: r.title, date: r.due_date, urgent: !!r.urgent, done: !!r.done, doneOn: r.done_on, by: r.added_by, createdAt: Number(r.created_at) || 0, repeatLabel: r.repeat_label, time: r.due_time || "" });
+const mapRepeat = (r) => ({ id: r.id, title: r.title, urgent: !!r.urgent, freq: r.freq, startDate: r.start_date, lastMade: r.last_made, time: r.due_time || "", by: r.added_by, createdAt: Number(r.created_at) || 0 });
 
 async function refresh() {
   if (!configured()) return;
@@ -172,8 +172,22 @@ function arm(id) {
 }
 
 /* ---------- rendering ---------- */
+/* order: earlier dates first, then by time of day (tasks without a time go last), then urgent first */
 function sortOpen(a, b) {
-  return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.createdAt || 0) - (b.createdAt || 0);
+  return (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
+    || (a.time || "99:99").localeCompare(b.time || "99:99")
+    || (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0)
+    || (a.createdAt || 0) - (b.createdAt || 0);
+}
+function fmtTime(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+function dayPart(t) { return !t.time ? "Anytime today" : t.time < "12:00" ? "Morning" : t.time < "16:00" ? "Afternoon" : "Evening"; }
+function dividerEl(text) {
+  const li = document.createElement("li"); li.className = "divider"; li.textContent = text; return li;
 }
 
 function taskEl(t) {
@@ -192,6 +206,7 @@ function taskEl(t) {
   const meta = document.createElement("div");
   meta.className = "meta";
   const addTag = (text, cls) => { const s = document.createElement("span"); s.className = "tag " + (cls || ""); s.textContent = text; meta.appendChild(s); };
+  if (t.time) addTag("🕒 " + fmtTime(t.time), !t.done && t.date <= today && t.time < nowHM() && t.date === today ? "late" : "time");
   if (t.urgent && !t.done) addTag("Urgent", "urg");
   if (!t.done && t.date < today) { const n = dayDiff(t.date, today); addTag(`Carried from ${shortDate(t.date)} · ${n} day${n === 1 ? "" : "s"} late`, "late"); }
   if (!t.done && t.date > today) addTag(parse(t.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }), "");
@@ -246,7 +261,7 @@ function renderRepeats() {
     const body = document.createElement("div");
     const title = document.createElement("div"); title.className = "title"; title.textContent = r.title;
     const meta = document.createElement("div"); meta.className = "meta";
-    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "↻ " + freqLabel(r.freq, r.startDate) + " · from " + shortDate(r.startDate);
+    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "↻ " + freqLabel(r.freq, r.startDate) + (r.time ? " · " + fmtTime(r.time) : "") + " · from " + shortDate(r.startDate);
     meta.appendChild(tag); body.append(title, meta);
     const acts = document.createElement("div"); acts.className = "acts";
     if (role === "principal" || r.by === "assistant") {
@@ -274,7 +289,19 @@ function render() {
   const earlier = doneRecent.filter((t) => t.doneOn && t.doneOn < today).sort((a, b) => (a.doneOn < b.doneOn ? 1 : -1));
   const total = todayPending.length + doneToday.length;
 
-  $("todayList").replaceChildren(...[...todayPending, ...doneToday].map(taskEl));
+  const rows = [];
+  const groups = [];
+  const carried = todayPending.filter((t) => t.date < today);
+  if (carried.length) groups.push(["Carried forward", carried]);
+  const todays = todayPending.filter((t) => t.date === today);
+  for (const g of ["Morning", "Afternoon", "Evening", "Anytime today"]) {
+    const items = todays.filter((t) => dayPart(t) === g);
+    if (items.length) groups.push([g, items]);
+  }
+  const useHeads = groups.length > 1 || (groups.length === 1 && groups[0][0] !== "Anytime today");
+  for (const [name, items] of groups) { if (useHeads) rows.push(dividerEl(name)); rows.push(...items.map(taskEl)); }
+  if (doneToday.length) { if (useHeads) rows.push(dividerEl("Done today")); rows.push(...doneToday.map(taskEl)); }
+  $("todayList").replaceChildren(...rows);
   $("upList").replaceChildren(...upcoming.map(taskEl));
   $("doneList").replaceChildren(...earlier.map(taskEl));
   renderRepeats();
@@ -290,6 +317,7 @@ function render() {
   else empty.hidden = true;
 
   $("counts").textContent = loaded ? `${todayPending.length} to do · ${doneToday.length} done` : (configured() ? "Loading tasks…" : "Not connected yet");
+  updateTabs(todayPending.length, todayPending.some((t) => t.urgent));
   $("barFill").style.width = total ? Math.round((doneToday.length / total) * 100) + "%" : "0%";
 }
 
@@ -307,17 +335,18 @@ $("addForm").addEventListener("submit", async (ev) => {
   if (!title) { say("Type the task first."); return; }
   const date = $("newDate").value || today;
   const urgent = $("newUrgent").checked;
+  const time = $("newTime").value || "";
   const freq = $("newRepeat").value;
   $("addBtn").disabled = true;
   try {
     if (freq !== "none") {
-      await call("addRepeat", { title, urgent, freq, start_date: date, added_by: role });
+      await call("addRepeat", { title, urgent, freq, due_time: time, start_date: date, added_by: role });
       say(`Repeats: ${freqLabel(freq, date)}, from ${shortDate(date)}.`);
     } else {
-      await call("addTask", { title, due_date: date, urgent, added_by: role });
+      await call("addTask", { title, due_date: date, due_time: time, urgent, added_by: role });
       say(date > today ? `Added for ${shortDate(date)}.` : "Added.");
     }
-    $("newTitle").value = ""; $("newUrgent").checked = false; $("newDate").value = today; $("newRepeat").value = "none";
+    $("newTitle").value = ""; $("newUrgent").checked = false; $("newTime").value = ""; $("newDate").value = today; $("newRepeat").value = "none";
     updateRepeatLabels();
     $("newTitle").focus();
     await refresh();
@@ -396,7 +425,43 @@ function makeFade(rootEl, doc) {
   doc.addEventListener("focusout", arm);
   return { arm, stop: () => { clearTimeout(timer); rootEl.classList.remove("dim"); } };
 }
-const armFade = makeFade(root, document).arm;
+const armFade = () => { if (!(api.isDesktop && winState.float)) makeFade(root, document).arm(); };
+
+/* ---------- edge button (like Grammarly's "G"): the window shrinks to a small round button; it opens when the mouse reaches it ---------- */
+const LEAVE_MS = 1800;
+const dockTabs = [];
+function makeDock(rootEl, doc, resize) {
+  const tab = doc.createElement("button");
+  tab.type = "button"; tab.className = "dock-tab"; tab.setAttribute("aria-label", "Open the task list");
+  tab.innerHTML = '<span class="dt-n">✓</span><span class="dt-l">Tasks</span>';
+  doc.body.append(tab); dockTabs.push(tab);
+  let open = true, over = false, timer = null;
+  const busy = () => {
+    const a = doc.activeElement, t = $("newTitle");
+    return !!(a && a.matches && a.matches("input,select")) || $("settingsDlg").open || !!(t && t.value.trim());
+  };
+  const set = (o) => { if (o === open) return; open = o; rootEl.classList.toggle("collapsed", !o); resize(o); };
+  const arm = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (over) return; if (busy()) arm(LEAVE_MS); else set(false); }, ms);
+  };
+  rootEl.addEventListener("mouseenter", () => { over = true; clearTimeout(timer); set(true); });
+  rootEl.addEventListener("mouseleave", () => { over = false; arm(LEAVE_MS); });
+  tab.addEventListener("click", () => set(true));
+  doc.addEventListener("focusout", () => { if (!over) arm(LEAVE_MS); });
+  return {
+    arm: () => arm(FADE_MS),
+    collapse: () => set(false),
+    stop: () => { clearTimeout(timer); tab.remove(); dockTabs.splice(dockTabs.indexOf(tab), 1); rootEl.classList.remove("collapsed"); },
+  };
+}
+function updateTabs(n, urgent) {
+  for (const t of dockTabs) {
+    t.querySelector(".dt-n").textContent = n ? String(n) : "✓";
+    t.classList.toggle("has-urgent", !!urgent);
+  }
+}
+let desktopDock = null;
 
 /* ---------- floating mini window in the browser (Chrome / Edge 116 or newer) ---------- */
 let pipFade = null;
@@ -427,7 +492,13 @@ function setupPip() {
       note.hidden = false;
       $("floatBtn").textContent = "Dock";
       cornerBtn.hidden = false; cornerBtn.textContent = "Corner: " + (NORMAL_LABELS.find((c) => c[0] === getPipCorner()) || NORMAL_LABELS[0])[1];
-      pipFade = makeFade(w.document.documentElement, w.document); pipFade.arm();
+      const big = { w: 360, h: 640 }, small = { w: 150, h: 120 };
+      pipFade = makeDock(w.document.documentElement, w.document, (o) => {
+        const s = o ? big : small;
+        try { w.resizeTo(s.w, s.h); } catch { /* some browsers only allow this after a click */ }
+        placePip();
+      });
+      pipFade.arm();
       placePip();
       w.addEventListener("pagehide", () => {
         note.after(app); // bring the list back into this page
@@ -474,9 +545,14 @@ function startApp() {
   showWindowControls();
   setupPip();
   armFade();
+  if (api.isDesktop && winState.float) {
+    desktopDock = makeDock(root, document, (o) => api.setCollapsed(!o));
+    desktopDock.arm();
+  }
   render();
   if (!configured()) openSettings(); else refresh();
   setInterval(refresh, POLL_MS);
+  setInterval(render, 60000);
   window.addEventListener("focus", refresh);
   /* a new day: unfinished tasks carry forward by re-rendering against the new date */
   setInterval(() => {
