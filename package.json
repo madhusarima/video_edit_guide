@@ -5,6 +5,7 @@
   "description": "Static, offline-capable guided instructor for Abhyasa Vidyalayam video editing.",
   "scripts": {
     "start": "node scripts/serve.js 8080",
+    "start:opuscar": "node scripts/serve-opuscar.js 8090",
     "test:unit": "node tests/unit.test.js",
     "test:e2e": "node tests/e2e.js",
     "test": "node tests/unit.test.js && node tests/e2e.js",

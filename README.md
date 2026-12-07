@@ -86,3 +86,15 @@ If Playwright is installed globally: `NODE_PATH=$(npm root -g) node tests/e2e.js
 * Prices, free-tier limits and eligibility are not stated as numbers except the PRD's mic budget; each card says to confirm on the official page.
 * Not tested: real Edge and phone browsers, a real Hostinger deployment, or the PRD's final deployed-site tests (silent screenshot tutorial and narrated event project). Do these after upload.
 * Generated prompts are English instructions to Claude. Telugu text in prompts and captions needs a human Telugu reader to proofread.
+
+## Lemo-Opuscar clone (`lemo-opuscar/`)
+
+A local copy of <https://lemomo-ai.github.io/lemo-opuscar/>, the "99 film styles for your coding agent" workbench. It is separate from the guide above.
+
+```bash
+npm run start:opuscar      # then open http://localhost:8090
+```
+
+- Includes the home page, 99 style pages, the OPUSCAR 98 page, images, thumbnails, short preview clips and the hero video segments.
+- Not included: the Chinese `/zh/` pages (the 中文 link will 404) and the full-length per-style films, which still stream from `lemomo-ai.github.io/lemo-opuscar-films/` and need an internet connection.
+- Use `scripts/serve-opuscar.js`, not `scripts/serve.js`: it supports `.mp4` range requests and folder index pages.
