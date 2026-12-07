@@ -1,0 +1,53 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Bar,Inter,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,10,10,10,1
+Style: Full,Inter,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,0,5,10,10,10,1
+Style: Head,Inter,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,10,10,10,1
+Style: Big,Inter,260,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,10,10,10,1
+Style: Free,Inter,84,&H008FCC2E,&H008FCC2E,&H00FFFFFF,&H00000000,-1,0,0,0,100,100,0,0,1,5,0,5,10,10,10,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 1,0:00:06.64,0:00:07.80,Bar,,0,0,0,,{\pos(360,510)}Number one:
+Dialogue: 1,0:00:07.84,0:00:09.00,Bar,,0,0,0,,{\pos(360,510)}NotebookLM,
+Dialogue: 1,0:00:09.12,0:00:09.90,Bar,,0,0,0,,{\pos(360,510)}by Google.
+Dialogue: 1,0:00:10.40,0:00:11.80,Bar,,0,0,0,,{\pos(360,510)}Upload your notes,
+Dialogue: 1,0:00:11.84,0:00:13.70,Bar,,0,0,0,,{\pos(360,510)}PDFs and textbooks,
+Dialogue: 1,0:00:13.72,0:00:15.10,Bar,,0,0,0,,{\pos(360,510)}and it can turn them into
+Dialogue: 1,0:00:15.20,0:00:16.00,Bar,,0,0,0,,{\pos(360,510)}a presentation
+Dialogue: 1,0:00:16.16,0:00:17.30,Bar,,0,0,0,,{\pos(360,510)}or a video.
+Dialogue: 1,0:00:17.52,0:00:18.40,Bar,,0,0,0,,{\pos(360,510)}It's free with
+Dialogue: 1,0:00:18.40,0:00:19.60,Bar,,0,0,0,,{\pos(360,510)}a Google account,
+Dialogue: 1,0:00:19.68,0:00:21.00,Bar,,0,0,0,,{\pos(360,510)}and it answers only
+Dialogue: 1,0:00:21.04,0:00:22.50,Bar,,0,0,0,,{\pos(360,510)}from your own sources.
+Dialogue: 1,0:00:23.04,0:00:24.10,Bar,,0,0,0,,{\pos(360,510)}Number two:
+Dialogue: 1,0:00:24.16,0:00:25.30,Bar,,0,0,0,,{\pos(360,510)}Napkin AI.
+Dialogue: 1,0:00:25.76,0:00:27.00,Bar,,0,0,0,,{\pos(360,510)}Paste a paragraph,
+Dialogue: 1,0:00:27.00,0:00:28.30,Bar,,0,0,0,,{\pos(360,510)}and it creates a clean
+Dialogue: 1,0:00:28.32,0:00:29.90,Bar,,0,0,0,,{\pos(360,510)}diagram, flowchart
+Dialogue: 1,0:00:29.92,0:00:31.00,Bar,,0,0,0,,{\pos(360,510)}or infographic.
+Dialogue: 1,0:00:31.44,0:00:32.20,Bar,,0,0,0,,{\pos(360,510)}It has free
+Dialogue: 1,0:00:32.24,0:00:33.40,Bar,,0,0,0,,{\pos(360,510)}weekly credits,
+Dialogue: 1,0:00:33.44,0:00:34.90,Bar,,0,0,0,,{\pos(360,510)}and you can export
+Dialogue: 1,0:00:35.00,0:00:36.10,Bar,,0,0,0,,{\pos(360,510)}your visuals as images.
+Dialogue: 1,0:00:36.64,0:00:37.70,Bar,,0,0,0,,{\pos(360,510)}Number three:
+Dialogue: 1,0:00:37.76,0:00:38.60,Bar,,0,0,0,,{\pos(360,510)}Curipod.
+Dialogue: 1,0:00:39.12,0:00:41.10,Bar,,0,0,0,,{\pos(360,510)}It builds interactive slides,
+Dialogue: 1,0:00:41.12,0:00:42.30,Bar,,0,0,0,,{\pos(360,510)}with live polls
+Dialogue: 1,0:00:42.32,0:00:43.60,Bar,,0,0,0,,{\pos(360,510)}and word clouds,
+Dialogue: 1,0:00:43.68,0:00:44.70,Bar,,0,0,0,,{\pos(360,510)}so children become
+Dialogue: 1,0:00:44.72,0:00:45.60,Bar,,0,0,0,,{\pos(360,510)}participants
+Dialogue: 1,0:00:45.60,0:00:46.90,Bar,,0,0,0,,{\pos(360,510)}instead of listeners.
+Dialogue: 1,0:00:47.28,0:00:48.20,Bar,,0,0,0,,{\pos(360,510)}It's great for
+Dialogue: 1,0:00:48.16,0:00:49.20,Bar,,0,0,0,,{\pos(360,510)}group activities
+Dialogue: 1,0:00:49.28,0:00:50.40,Bar,,0,0,0,,{\pos(360,510)}and discussions.
+Dialogue: 1,0:00:50.80,0:00:51.70,Full,,0,0,0,,{\pos(360,1080)}Try these with
+Dialogue: 1,0:00:51.68,0:00:52.90,Full,,0,0,0,,{\pos(360,1080)}your class this week!
+Dialogue: 2,0:00:00.30,0:00:06.40,Big,,0,0,0,,{\pos(360,520)}3
+Dialogue: 2,0:00:00.50,0:00:06.40,Free,,0,0,0,,{\pos(360,760)}FREE\NAI TOOLS
+Dialogue: 2,0:00:06.60,0:00:23.00,Head,,0,0,0,,{\pos(360,35)}#1 {\c&H8FCC2E&}NotebookLM
+Dialogue: 2,0:00:23.00,0:00:36.60,Head,,0,0,0,,{\pos(360,35)}#2 {\c&H8FCC2E&}Napkin AI
+Dialogue: 2,0:00:36.60,0:00:50.60,Head,,0,0,0,,{\pos(360,35)}#3 {\c&H8FCC2E&}Curipod
