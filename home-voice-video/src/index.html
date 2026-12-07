@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<title>Abhyasa Home Voice 2026–27 – animated explainer (source)</title>
+<style>
+@font-face{font-family:'Baloo Tammudu 2';font-weight:600;src:url(../fonts/baloo-tammudu-2-telugu-600-normal.woff2);unicode-range:U+0C00-0C7F,U+200C-200D}
+@font-face{font-family:'Baloo Tammudu 2';font-weight:800;src:url(../fonts/baloo-tammudu-2-telugu-800-normal.woff2);unicode-range:U+0C00-0C7F,U+200C-200D}
+@font-face{font-family:'Baloo Tammudu 2';font-weight:600;src:url(../fonts/baloo-tammudu-2-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
+@font-face{font-family:'Baloo Tammudu 2';font-weight:800;src:url(../fonts/baloo-tammudu-2-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
+@font-face{font-family:'Hind Guntur';font-weight:500;src:url(../fonts/hind-guntur-telugu-500-normal.woff2);unicode-range:U+0C00-0C7F,U+200C-200D}
+@font-face{font-family:'Hind Guntur';font-weight:600;src:url(../fonts/hind-guntur-telugu-600-normal.woff2);unicode-range:U+0C00-0C7F,U+200C-200D}
+@font-face{font-family:'Hind Guntur';font-weight:700;src:url(../fonts/hind-guntur-telugu-700-normal.woff2);unicode-range:U+0C00-0C7F,U+200C-200D}
+@font-face{font-family:'Hind Guntur';font-weight:500;src:url(../fonts/hind-guntur-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193,U+2713}
+@font-face{font-family:'Hind Guntur';font-weight:600;src:url(../fonts/hind-guntur-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193,U+2713}
+@font-face{font-family:'Hind Guntur';font-weight:700;src:url(../fonts/hind-guntur-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193,U+2713}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff6e5}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Hind Guntur','Baloo Tammudu 2',sans-serif;color:#4a3426}
+#art{position:absolute;left:0;top:0}
+#art g{transform-box:view-box}
+/* headlines */
+.hl{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.hl .ln{position:absolute;left:60px;width:960px;text-align:center;font-family:'Baloo Tammudu 2',sans-serif;font-weight:800;line-height:1.12;
+  -webkit-text-stroke:0;paint-order:stroke fill;text-shadow:0 0 0 #fff}
+.hl .ln span.t{display:inline-block;padding:2px 26px 8px;border-radius:30px}
+/* subtitle */
+#sub{position:absolute;left:50%;bottom:200px;transform:translateX(-50%);width:max-content;max-width:980px;text-align:center;font-family:'Hind Guntur',sans-serif;font-weight:600;font-size:64px;line-height:1.28;color:#fff;background:rgba(11,79,74,.92);padding:14px 38px 20px;border-radius:34px;opacity:0;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+#brand{position:absolute;left:0;width:1080px;bottom:78px;text-align:center;font-family:'Baloo Tammudu 2';font-weight:600;font-size:30px;letter-spacing:3px;color:#8a5a3b;opacity:.75}
+/* phone */
+#phone{position:absolute;left:260px;top:345px;width:560px;height:1120px;transform-origin:50% 50%;opacity:0}
+#pbody{position:absolute;inset:0;border-radius:74px;background:#1d1b24;box-shadow:0 30px 0 rgba(70,40,20,.13),0 0 0 6px #3b3946 inset}
+#notch{position:absolute;left:210px;top:22px;width:140px;height:26px;border-radius:14px;background:#0a0a10;z-index:5}
+#screen{position:absolute;left:14px;top:14px;width:532px;height:1092px;border-radius:62px;overflow:hidden;background:#f6fbfa}
+.scr{position:absolute;inset:0;opacity:0;font-family:'Hind Guntur',sans-serif}
+.scr *{position:absolute}
+.hdr{left:0;top:0;width:532px;height:124px;background:#0F766E}
+.hdr .badge{left:28px;top:56px;width:50px;height:50px;border-radius:25px;background:#FBBF24;color:#0b4f4a;font-weight:700;font-size:34px;line-height:52px;text-align:center}
+.hdr .ttl{left:94px;top:52px;width:420px;color:#fff;font-weight:700;font-size:34px;line-height:58px;white-space:nowrap}
+.lbl{font-weight:700;font-size:30px;color:#3b4a49;white-space:nowrap}
+.box{background:#fff;border:3px solid #cfdad8;border-radius:22px}
+.btn{background:#0F766E;color:#fff;font-weight:700;font-size:38px;text-align:center;border-radius:28px;box-shadow:0 8px 0 #0b4f4a}
+/* wa */
+#scr_wa{background:#E7DDD0}
+#scr_wa .wh{left:0;top:0;width:532px;height:124px;background:#075E54}
+#scr_wa .av{left:62px;top:56px;width:54px;height:54px;border-radius:27px;background:#FBBF24;color:#0b4f4a;font-weight:700;font-size:36px;line-height:56px;text-align:center}
+#scr_wa .nm{left:132px;top:48px;color:#fff;font-weight:700;font-size:33px;white-space:nowrap;line-height:40px}
+#scr_wa .on{left:132px;top:88px;color:#c9eee9;font-size:22px;font-weight:500}
+#scr_wa .bk{left:20px;top:62px;width:26px;height:26px;border-left:6px solid #fff;border-bottom:6px solid #fff;transform:rotate(45deg)}
+#scr_wa .chip{left:196px;top:160px;width:140px;height:44px;border-radius:14px;background:#d6e8e0;font-size:24px;font-weight:600;text-align:center;line-height:44px;color:#3b4a49}
+#wa_msg{left:22px;top:226px;width:470px;height:352px;background:#fff;border-radius:6px 26px 26px 26px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+#wa_msg .m1{left:24px;top:14px;width:420px;font-weight:700;font-size:34px;line-height:46px;color:#0b4f4a}
+#wa_msg .m2{left:24px;top:112px;width:420px;font-weight:500;font-size:30px;line-height:42px;color:#3b3b3b}
+#wa_link{left:24px;top:208px;width:420px;height:70px;border-radius:16px;background:#eaf4ff;color:#1560c4;font-weight:600;font-size:30px;line-height:70px;text-align:center;text-decoration:underline;white-space:nowrap}
+#wa_msg .tm{right:24px;bottom:12px;font-size:22px;color:#8a8a8a}
+/* splash */
+#scr_splash{background:linear-gradient(#0F766E,#0b4f4a)}
+#scr_splash .lg{left:176px;top:330px;width:180px;height:180px;border-radius:90px;background:#FBBF24;color:#0b4f4a;font-family:'Baloo Tammudu 2';font-weight:800;font-size:130px;line-height:196px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+#scr_splash .t1{left:0;top:560px;width:532px;text-align:center;color:#fff;font-weight:700;font-size:46px;line-height:60px}
+#scr_splash .t2{left:0;top:630px;width:532px;text-align:center;color:#ffe08a;font-weight:600;font-size:34px;letter-spacing:2px}
+/* login */
+#lg_sel{left:32px;top:208px;width:468px;height:84px}
+#lg_sel .v{left:26px;top:0;line-height:78px;font-size:34px;font-weight:600;color:#7a8a88}
+#lg_sel .ar{right:28px;top:30px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:18px solid #3b4a49}
+#lg_drop{left:32px;top:300px;width:468px;height:268px;background:#fff;border:3px solid #cfdad8;border-radius:22px;opacity:0;box-shadow:0 10px 0 rgba(0,0,0,.08)}
+#lg_drop .it{left:0;width:462px;height:66px;font-size:34px;font-weight:600;line-height:66px;padding-left:34px;color:#3b4a49}
+#lg_pw{left:32px;top:642px;width:468px;height:84px}
+#lg_dots{left:28px;top:0;font-size:52px;letter-spacing:8px;line-height:84px;font-weight:700;color:#3b4a49;white-space:nowrap}
+#lg_name{left:32px;top:766px;width:468px;height:130px;background:#e6f6ee;border:3px solid #6CC070;border-radius:26px;opacity:0}
+#lg_name .av{left:22px;top:28px;width:70px;height:70px;border-radius:35px;background:#F7A1B8;font-weight:700;font-size:40px;text-align:center;line-height:72px;color:#4a3426}
+#lg_name .n1{left:112px;top:18px;font-size:44px;font-weight:700;color:#0b4f4a;line-height:56px;white-space:nowrap}
+#lg_name .n2{left:112px;top:76px;font-size:24px;font-weight:500;color:#4d7a63;white-space:nowrap}
+#lg_name .ck{right:20px;top:34px;width:60px;height:60px;border-radius:30px;background:#6CC070;color:#fff;font-size:40px;text-align:center;line-height:62px;font-weight:700}
+#lg_btn{left:32px;top:944px;width:468px;height:92px;line-height:90px}
+/* question */
+#scr_q .prog{left:32px;top:146px;font-size:28px;font-weight:700;color:#3b4a49;white-space:nowrap}
+#scr_q .bar{left:32px;top:196px;width:468px;height:18px;border-radius:9px;background:#d8e6e3}
+#q_fill{left:0;top:0;height:18px;border-radius:9px;background:#FBBF24;width:56px}
+#q_card{left:26px;top:236px;width:480px;height:252px;background:#fff;border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+#q_card .qt{left:28px;top:24px;width:350px;font-size:35px;line-height:48px;font-weight:700;color:#0b4f4a}
+#q_spk{left:388px;top:26px;width:76px;height:76px;border-radius:38px;background:#e1f3f0;border:3px solid #0F766E}
+#q_spk i{left:18px;top:26px;width:16px;height:22px;background:#0F766E;border-radius:3px 0 0 3px}
+#q_spk b{left:30px;top:18px;width:0;height:0;border-top:19px solid transparent;border-bottom:19px solid transparent;border-left:0;border-right:24px solid #0F766E;transform:scaleX(-1)}
+#q_spk u{left:50px;top:20px;width:12px;height:34px;border:4px solid #0F766E;border-left:none;border-top-color:transparent;border-bottom-color:transparent;border-radius:0 20px 20px 0}
+.op{left:26px;width:480px;height:104px;background:#fff;border:3px solid #cfdad8;border-radius:24px}
+.op .cb{left:24px;top:26px;width:48px;height:48px;border:4px solid #8aa3a0;border-radius:12px;background:#fff}
+.op .ck{left:36px;top:8px;width:16px;height:30px;border-right:8px solid #fff;border-bottom:8px solid #fff;transform:rotate(45deg);opacity:0}
+.op .tx{left:94px;top:0;width:370px;height:98px;font-size:31px;line-height:38px;font-weight:600;color:#3b4a49;display:flex;align-items:center}
+#q_next{left:26px;top:988px;width:480px;height:88px;line-height:86px}
+#q_skel{left:26px;top:236px;width:480px;height:740px;opacity:0}
+#q_skel div{background:#dfeceb;border-radius:14px;height:30px}
+/* rate */
+#scr_rate .prog{left:32px;top:146px;font-size:28px;font-weight:700;color:#3b4a49}
+#scr_rate .card{left:26px;top:200px;width:480px;height:470px;background:#fff;border-radius:30px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+#rt_ic{left:240px;top:130px;width:2px;height:2px}
+#scr_rate .nm{left:0;top:236px;width:480px;text-align:center;font-family:'Baloo Tammudu 2';font-weight:800;font-size:60px;color:#0b4f4a;line-height:70px}
+#scr_rate .q{left:0;top:320px;width:480px;text-align:center;font-size:34px;font-weight:700;color:#3b4a49}
+.rc{top:420px;width:64px;height:64px;border-radius:32px;background:#eef5f4;border:4px solid #b9cfcb;text-align:center;font-weight:700;font-size:34px;line-height:56px;color:#3b4a49}
+#scr_rate .e0{left:22px;top:500px;width:130px;font-size:22px;font-weight:500;color:#6b7b79;line-height:26px;text-align:center}
+#scr_rate .e5{left:330px;top:500px;width:130px;font-size:22px;font-weight:500;color:#6b7b79;line-height:26px;text-align:center}
+/* review */
+#scr_review .tt{left:32px;top:146px;font-weight:700;font-size:42px;color:#0b4f4a;white-space:nowrap}
+.rv{left:32px;width:468px;height:96px;background:#fff;border-radius:22px;box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.rv .tx{left:100px;top:0;width:340px;height:96px;font-size:34px;font-weight:700;color:#3b4a49;display:flex;align-items:center}
+.rv .ok{left:24px;top:22px;width:52px;height:52px;border-radius:26px;background:#6CC070;color:#fff;font-size:34px;font-weight:700;line-height:54px;text-align:center}
+#rv_lbl{left:32px;top:498px;width:468px;font-size:28px;font-weight:700;color:#3b4a49;line-height:36px}
+#rv_ta{left:32px;top:578px;width:468px;height:300px;background:#fff;border:3px solid #cfdad8;border-radius:22px}
+#rv_ta .ln{left:28px;height:8px;border-radius:4px;background:#bcd0cd;width:0}
+#rv_btn{left:32px;top:944px;width:468px;height:92px;line-height:90px;background:#F26B5B;box-shadow:0 8px 0 #b84336}
+#rv_ok{left:0;top:0;width:532px;height:1092px;background:#fff;opacity:0}
+#rv_ok .c{left:166px;top:330px;width:200px;height:200px;border-radius:100px;background:#6CC070}
+#rv_ok .c i{left:70px;top:34px;width:48px;height:96px;border-right:18px solid #fff;border-bottom:18px solid #fff;transform:rotate(45deg)}
+#rv_ok .t{left:0;top:580px;width:532px;text-align:center;font-weight:700;font-size:56px;color:#0b4f4a;line-height:70px}
+#rv_ok .s{left:0;top:664px;width:532px;text-align:center;font-weight:600;font-size:36px;color:#4d7a63}
+#hand{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;z-index:20}
+#ripple{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:70px;border:10px solid #FBBF24;opacity:0;z-index:19;left:0;top:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <clipPath id="panel"><rect x="40" y="440" width="1000" height="1000" rx="44"/></clipPath>
+      <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9f7"/><stop offset="1" stop-color="#fff6e5"/></linearGradient>
+      <linearGradient id="gwarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0cf"/><stop offset="1" stop-color="#ffd9c9"/></linearGradient>
+      <linearGradient id="gend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F766E"/><stop offset="1" stop-color="#0b4f4a"/></linearGradient>
+      <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3" fill="#e7c98f" opacity=".35"/><circle cx="30" cy="30" r="2.4" fill="#e7c98f" opacity=".3"/></pattern>
+      <filter id="wob" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+    </defs>
+    <rect width="1080" height="1920" fill="#fff6e5"/><rect width="1080" height="1920" fill="url(#dots)"/>
+    <g id="LBG"></g>
+    <g id="L1"></g><g id="L2"></g><g id="L6"></g><g id="L7"></g><g id="L9"></g><g id="L10"></g>
+  </svg>
+  <div id="phone">
+    <div id="pbody"></div><div id="notch"></div>
+    <div id="screen">
+      <div class="scr" id="scr_splash"><div class="lg">అ</div><div class="t1">అభ్యాస హోమ్ వాయిస్</div><div class="t2">2026–27</div></div>
+      <div class="scr" id="scr_wa">
+        <div class="wh"></div><div class="bk"></div><div class="av">అ</div><div class="nm">అభ్యాస విద్యాలయం</div><div class="on">ఆన్‌లైన్</div>
+        <div class="chip">ఈ రోజు</div>
+        <div id="wa_msg"><div class="m1">అభ్యాస హోమ్ వాయిస్ 2026–27</div><div class="m2">మీ సమాధానాల కోసం ఈ లింక్‌ను తెరవండి:</div><div id="wa_link">https://••••••••••••</div><div class="tm">10:42</div></div>
+      </div>
+      <div class="scr" id="scr_login">
+        <div class="hdr"><div class="badge">అ</div><div class="ttl">అభ్యాస హోమ్ వాయిస్</div></div>
+        <div class="lbl" style="left:32px;top:158px">విద్యార్థి కోడ్</div>
+        <div class="box" id="lg_sel"><div class="v" id="lg_val">ఎంచుకోండి</div><div class="ar"></div></div>
+        <div class="lbl" style="left:32px;top:592px">పాస్‌వర్డ్</div>
+        <div class="box" id="lg_pw"><div id="lg_dots"></div></div>
+        <div id="lg_name"><div class="av">అ</div><div class="n1">అనన్య</div><div class="n2">(నమూనా వివరాలు)</div><div class="ck">✓</div></div>
+        <div class="btn" id="lg_btn">ప్రారంభించండి</div>
+        <div id="lg_drop"><div class="it" style="top:2px">600</div><div class="it" style="top:68px" id="lg_601">601</div><div class="it" style="top:134px">602</div><div class="it" style="top:200px">603</div></div>
+      </div>
+      <div class="scr" id="scr_q">
+        <div class="hdr"><div class="badge">అ</div><div class="ttl">అభ్యాస హోమ్ వాయిస్</div></div>
+        <div class="prog" id="q_prog">ప్రశ్న 3 / 25</div><div class="bar"><div id="q_fill"></div></div>
+        <div id="q_body">
+          <div id="q_card"><div class="qt">ఇంటి దగ్గర చదువుకోవడానికి మీ పిల్లలు ఎలా కూర్చుంటారు?</div><div id="q_spk"><i></i><b></b><u></u></div></div>
+          <div class="op" id="op0" style="top:508px"><div class="cb"><div class="ck"></div></div><div class="tx">టేబుల్ దగ్గర కుర్చీలో</div></div>
+          <div class="op" id="op1" style="top:626px"><div class="cb"><div class="ck"></div></div><div class="tx">నేల మీద కూర్చుని</div></div>
+          <div class="op" id="op2" style="top:744px"><div class="cb"><div class="ck"></div></div><div class="tx">మంచం / సోఫా మీద</div></div>
+          <div class="op" id="op3" style="top:862px"><div class="cb"><div class="ck"></div></div><div class="tx">అప్పుడప్పుడు లేచి తిరుగుతూ</div></div>
+        </div>
+        <div id="q_skel"><div style="left:0;top:0;width:470px;height:210px;border-radius:28px"></div><div style="left:0;top:262px;width:480px;height:104px;border-radius:24px"></div><div style="left:0;top:380px;width:480px;height:104px;border-radius:24px"></div><div style="left:0;top:498px;width:480px;height:104px;border-radius:24px"></div></div>
+        <div class="btn" id="q_next">తరువాత ➜</div>
+      </div>
+      <div class="scr" id="scr_rate">
+        <div class="hdr"><div class="badge">అ</div><div class="ttl">అభ్యాస హోమ్ వాయిస్</div></div>
+        <div class="prog">కార్యక్రమం 5 / 18</div>
+        <div class="card"><svg id="rt_ic" width="1" height="1" style="overflow:visible"><g id="rt_ig" transform="translate(0,0)"></g></svg><div class="nm">డాన్స్</div><div class="q">మీ పిల్లలకు ఎంత ఇష్టం?</div>
+          <div class="rc" id="rc0" style="left:22px">0</div><div class="rc" id="rc1" style="left:102px">1</div><div class="rc" id="rc2" style="left:182px">2</div><div class="rc" id="rc3" style="left:262px">3</div><div class="rc" id="rc4" style="left:342px">4</div><div class="rc" id="rc5" style="left:422px;width:56px;margin-left:0">5</div>
+          <div class="e0">ఇష్టం లేదు</div><div class="e5">చాలా ఇష్టం</div></div>
+        <div class="btn" id="rt_next" style="left:26px;top:988px;width:480px;height:88px;line-height:86px">తరువాత ➜</div>
+      </div>
+      <div class="scr" id="scr_review">
+        <div class="hdr"><div class="badge">అ</div><div class="ttl">అభ్యాస హోమ్ వాయిస్</div></div>
+        <div class="tt">మీ సమాధానాలు</div>
+        <div class="rv" id="rv0" style="top:216px"><div class="ok">✓</div><div class="tx">25 ప్రశ్నలు</div></div>
+        <div class="rv" id="rv1" style="top:332px"><div class="ok">✓</div><div class="tx">18 కార్యక్రమాలు</div></div>
+        <div id="rv_lbl">మీరు ప్రత్యేకంగా చెప్పాలనుకునే విషయాలు (ఐచ్ఛికం)</div>
+        <div id="rv_ta"><div class="ln" id="rl0" style="top:46px"></div><div class="ln" id="rl1" style="top:100px"></div><div class="ln" id="rl2" style="top:154px"></div></div>
+        <div class="btn" id="rv_btn">సమర్పించండి</div>
+        <div id="rv_ok"><div class="c"><i></i></div><div class="t">సమర్పించబడింది</div><div class="s">ధన్యవాదాలు!</div></div>
+      </div>
+    </div>
+    <div id="ripple"></div>
+    <svg id="hand" width="1" height="1" style="overflow:visible"><g id="handg"></g></svg>
+  </div>
+  <div id="hls"></div>
+  <div id="sub"></div>
+  <div id="brand">ABHYASA VIDYALAYAM · VIJAYAWADA</div>
+</div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>
