@@ -1,0 +1,27 @@
+# Render Blueprint for the PTM relay. In Render: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: abhyasa-ptm
+    runtime: node
+    plan: starter            # a paid plan is needed for the disk that keeps bookings safe
+    rootDir: abhyasa-ptm-relay
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_PATH
+        value: /var/data/ptm.db
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_MASTER_PIN
+        sync: false          # Render asks you to type it during setup
+    disk:
+      name: ptm-data
+      mountPath: /var/data
+      sizeGB: 1
