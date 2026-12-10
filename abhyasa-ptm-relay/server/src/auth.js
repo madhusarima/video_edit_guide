@@ -39,16 +39,17 @@ export function requireRole(secret, ...roles) {
   };
 }
 
-// Counts attempts per IP so a PIN cannot be guessed in bulk.
+// Counts FAILED sign-ins per visitor so a PIN cannot be guessed in bulk. Good logins never count,
+// so a whole school behind one shared address is not locked out.
 export function limiter(max, windowMs) {
   const hits = new Map();
-  return (req, _res, next) => {
+  return (req, res, next) => {
     const now = Date.now();
-    const key = req.ip;
+    const key = String(req.headers['x-forwarded-for'] ?? req.ip).split(',')[0].trim();
     const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-    list.push(now);
     hits.set(key, list);
-    if (list.length > max) return next(new AppError(429, 'TOO_MANY_TRIES', 'Too many tries. Wait a few minutes and try again.'));
+    if (list.length >= max) return next(new AppError(429, 'TOO_MANY_TRIES', 'Too many wrong tries. Wait a few minutes and try again.'));
+    res.on('finish', () => { if (res.statusCode === 401) list.push(Date.now()); });
     next();
   };
 }

@@ -4,20 +4,21 @@
   "private": true,
   "type": "module",
   "description": "Abhyasa Vidyalayam PTM slot booking and live relay",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "concurrently -k -n server,client \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "node --watch --env-file-if-exists=.env server/src/index.js",
     "dev:client": "vite --config client/vite.config.ts",
     "build": "vite build --config client/vite.config.ts",
-    "start": "node --env-file-if-exists=.env server/src/index.js",
+    "start": "node server/src/index.js",
     "seed:demo": "node --env-file-if-exists=.env server/src/db/demo.js",
     "typecheck": "tsc -p client --noEmit",
     "lint": "npm run typecheck",
     "test": "vitest run"
   },
   "dependencies": {
-    "better-sqlite3": "^12.0.0",
     "express": "^4.21.0",
     "socket.io": "^4.8.0"
   },
@@ -32,5 +33,8 @@
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
     "vitest": "^3.0.0"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^12.0.0"
   }
 }

@@ -69,8 +69,8 @@ export function createApp(db, cfg) {
   app.get('/api/teachers/public', (_req, res) =>
     res.json({ teachers: db.prepare('SELECT id, name, desk_label AS deskLabel FROM teachers ORDER BY id').all() }));
 
-  const pinLimit = limiter(40, 5 * 60 * 1000);
-  const staffLimit = limiter(12, 5 * 60 * 1000);
+  const pinLimit = limiter(30, 5 * 60 * 1000);
+  const staffLimit = limiter(10, 5 * 60 * 1000);
 
   app.post('/api/auth/parent-login', pinLimit, wrap((req, res) => {
     const pin = String(req.body?.pin ?? '').trim();

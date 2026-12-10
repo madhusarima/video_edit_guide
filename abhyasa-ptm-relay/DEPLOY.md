@@ -1,10 +1,31 @@
-# Deploying to a server you control (for example kagitham.com)
+# Deploying on Hostinger (Premium Web Hosting, Node.js app)
 
-This app needs a running Node 22 process (SQLite file plus WebSockets). Static-only hosting will not work.
+Hostinger Web plans do not allow WebSockets, so the app uses HTTP long-polling (already set). The client is
+committed in `client/dist`, so Hostinger does not need to build it. Run `npm run build` and commit `client/dist`
+whenever the screens change.
 
-1. On the server: install Node 22, Nginx and PM2.
-2. `git clone` the repo, `cd abhyasa-ptm-relay`, `cp .env.example .env`, set `SESSION_SECRET`, `ADMIN_MASTER_PIN` and `TRUST_PROXY=1`.
-3. `npm ci && npm run build`
-4. `pm2 start "npm start" --name abhyasa-ptm && pm2 save && pm2 startup`
-5. Nginx: proxy `/` to `http://127.0.0.1:4000` with `Upgrade` and `Connection "upgrade"` headers (needed for live timers), then add HTTPS with `certbot --nginx -d ptm.kagitham.com`.
-6. Back up `server/data/*.db` before and during PTM day.
+## 1. Create the web app
+1. hPanel, then Websites, then Add Website, then **Node.js Apps**.
+2. Connect GitHub and pick the repo `video_edit_guide` and the branch you merged or chose.
+3. Set the **root directory** to `abhyasa-ptm-relay`.
+4. Choose Node.js **22.x** (or 24.x).
+5. Entry file: `server/src/index.js`. Start command: `npm start`.
+6. Use the subdomain `ptm.abhyasahub.com` (create it as its own Web App, then deploy here).
+
+## 2. Environment variables (in the app's settings)
+| Name | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `SESSION_SECRET` | a long random text, 64 characters or more |
+| `ADMIN_MASTER_PIN` | your 6-digit office PIN |
+| `DATABASE_PATH` | an absolute path **outside** the deployed folders, for example `/home/<your-hostinger-user>/ptm-data/ptm.db` |
+| `TRUST_PROXY` | `1` |
+
+Redeploys overwrite the app folder, so the database must live outside it. Create the `ptm-data` folder once in
+File Manager (your home folder, next to `public_html`).
+
+## 3. Check it
+- Open `https://ptm.abhyasahub.com/api/health`. It should show `{"ok":true}`.
+- The app log should say `SQLite driver: ...`. Either driver is fine: `better-sqlite3` if it installed,
+  otherwise Node's built-in `node:sqlite` (the app switches by itself).
+- Do the test run in the README before PTM day. Back up `ptm.db` from File Manager before and during the day.

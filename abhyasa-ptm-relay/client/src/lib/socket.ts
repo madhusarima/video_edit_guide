@@ -10,7 +10,7 @@ function get(): Socket | null {
   if (!sock || usedToken !== s.token) {
     sock?.disconnect();
     usedToken = s.token;
-    sock = io({ auth: { token: s.token } });
+    sock = io({ auth: { token: s.token }, transports: ['polling'] });
     for (const ev of ['hello', 'relay:updated', 'queue:shifted', 'matrix:changed']) {
       sock.on(ev, (m: { serverNowMs?: number }) => syncClock(m?.serverNowMs));
     }
