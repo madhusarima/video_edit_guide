@@ -15,6 +15,7 @@ npm run dev                 # server :4000, client :5173
 Production: `npm run build && npm start` (Express serves `client/dist` on `PORT`). Behind Nginx set `TRUST_PROXY=1`.
 
 - `npm test` runs 25 server tests (PINs, siblings, 16-teacher roster, bundle buffers, 20-way booking race, relay rules).
+- Server hosting steps: see `DEPLOY.md`.
 - `npm run typecheck` checks the client.
 - `e2e/ptm-relay.e2e.cjs` is a two-window Playwright check (parent and teacher). Run with `ADMIN_PIN=<your pin> node e2e/ptm-relay.e2e.cjs` while the server runs.
 
