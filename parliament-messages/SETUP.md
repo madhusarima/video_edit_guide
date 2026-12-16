@@ -9,7 +9,7 @@
    - Who has access: **Anyone with Google account** (or **Anyone** if teachers don't sign in to Google)
 6. Click **Deploy**, allow the permissions, and copy the **Web app URL**.
 7. Open the URL once. The **Teachers** and **Messages** tabs are created in the sheet.
-8. In the **Teachers** tab, type each high school teacher's name in column A, starting at row 2.
+8. The **Teachers** tab already lists the 12 high school teachers: Malathi, Sivaprasad, Madhuri, Vasudevarao, Bhavani, Hafeeza, Shamim, Rajashekar, Bhargavi, Rama, Mahendra and Lakshmi. Check the spellings, and add subjects in column B if you wish.
 9. Share the Web app URL with the teachers on WhatsApp.
 
 ## Every day

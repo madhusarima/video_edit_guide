@@ -7,6 +7,13 @@
 const MESSAGES_SHEET = 'Messages';
 const TEACHERS_SHEET = 'Teachers';
 
+// High school teachers – filled into the Teachers tab the first time.
+// After that, add or remove names directly in the Teachers tab.
+const DEFAULT_TEACHERS = [
+  'Malathi', 'Sivaprasad', 'Madhuri', 'Vasudevarao', 'Bhavani', 'Hafeeza',
+  'Shamim', 'Rajashekar', 'Bhargavi', 'Rama', 'Mahendra', 'Lakshmi'
+];
+
 // Serves the form page to teachers.
 function doGet() {
   setup_();
@@ -22,7 +29,14 @@ function setup_() {
   if (!t) {
     t = ss.insertSheet(TEACHERS_SHEET);
     t.getRange('A1:B1').setValues([['Teacher Name', 'Subject / Class (optional)']]).setFontWeight('bold');
-    t.getRange('A2').setValue('Type teacher names from row 2 downwards');
+  }
+  // Fill in the default names if the list is empty.
+  const hasNames = t.getLastRow() >= 2 &&
+    t.getRange(2, 1, t.getLastRow() - 1, 1).getValues()
+      .some(r => String(r[0]).trim() && !String(r[0]).startsWith('Type teacher names'));
+  if (!hasNames) {
+    t.getRange(2, 1, Math.max(t.getLastRow() - 1, 1), 1).clearContent();
+    t.getRange(2, 1, DEFAULT_TEACHERS.length, 1).setValues(DEFAULT_TEACHERS.map(n => [n]));
   }
   let m = ss.getSheetByName(MESSAGES_SHEET);
   if (!m) {
