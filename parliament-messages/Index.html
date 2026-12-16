@@ -20,11 +20,6 @@
   select:focus, input:focus, textarea:focus { outline:none; border-color:var(--green); }
   textarea { min-height:150px; resize:vertical; line-height:1.5; }
   .count { text-align:right; font-size:.8rem; color:#777; margin-top:4px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chips input { display:none; }
-  .chips label { margin:0; font-weight:500; padding:8px 14px; border-radius:20px; border:1.5px solid #d8d2bf;
-                 cursor:pointer; background:#fff; }
-  .chips input:checked + label { background:var(--sun); border-color:var(--sun); }
   button { margin-top:22px; width:100%; padding:14px; font-size:1.05rem; font-weight:700; color:#fff;
            background:var(--green); border:0; border-radius:12px; cursor:pointer; }
   button:disabled { opacity:.6; cursor:wait; }
@@ -46,9 +41,6 @@
     <label for="date">Session date</label>
     <input type="date" id="date" required>
 
-    <label>Type of message</label>
-    <div class="chips" id="types"></div>
-
     <label for="message">Your message</label>
     <textarea id="message" maxlength="1000" required
       placeholder="e.g. Class 8 children did a wonderful job on the water-saving survey. Let us all…"></textarea>
@@ -60,14 +52,6 @@
 </div>
 
 <script>
-  const TYPES = ['Appreciation', 'Announcement', 'Reminder', 'Thought for the day', 'Other'];
-  const chips = document.getElementById('types');
-  TYPES.forEach((t, i) => {
-    chips.insertAdjacentHTML('beforeend',
-      `<input type="radio" name="type" id="t${i}" value="${t}" ${i === 0 ? 'checked' : ''}>
-       <label for="t${i}">${t}</label>`);
-  });
-
   // Default the date to tomorrow.
   const d = new Date(); d.setDate(d.getDate() + 1);
   document.getElementById('date').value =
@@ -98,7 +82,6 @@
     const data = {
       teacher: document.getElementById('teacher').value,
       sessionDate: document.getElementById('date').value,
-      type: document.querySelector('input[name=type]:checked').value,
       message: msg.value
     };
     if (!data.teacher || !data.message.trim()) { show('Please choose your name and write a message.', false); return; }
