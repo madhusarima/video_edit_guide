@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --green:#2e7d5b; --sun:#f6b93b; --ink:#2b2b2b; --paper:#fffdf6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background:#f3efe2; color:var(--ink); }
+  .card { max-width:560px; margin:24px auto; background:var(--paper); border-radius:18px;
+          box-shadow:0 6px 24px rgba(0,0,0,.08); overflow:hidden; }
+  header { background:var(--green); color:#fff; padding:20px 24px; }
+  header h1 { margin:0; font-size:1.35rem; }
+  header p { margin:6px 0 0; opacity:.9; font-size:.95rem; }
+  form { padding:20px 24px 26px; }
+  label { display:block; font-weight:600; margin:16px 0 6px; }
+  select, input, textarea { width:100%; padding:12px; font-size:1rem; border:1.5px solid #d8d2bf;
+          border-radius:10px; background:#fff; font-family:inherit; }
+  select:focus, input:focus, textarea:focus { outline:none; border-color:var(--green); }
+  textarea { min-height:150px; resize:vertical; line-height:1.5; }
+  .count { text-align:right; font-size:.8rem; color:#777; margin-top:4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips input { display:none; }
+  .chips label { margin:0; font-weight:500; padding:8px 14px; border-radius:20px; border:1.5px solid #d8d2bf;
+                 cursor:pointer; background:#fff; }
+  .chips input:checked + label { background:var(--sun); border-color:var(--sun); }
+  button { margin-top:22px; width:100%; padding:14px; font-size:1.05rem; font-weight:700; color:#fff;
+           background:var(--green); border:0; border-radius:12px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .msg { margin-top:14px; padding:12px; border-radius:10px; display:none; }
+  .ok { background:#e3f4ea; color:#1d5e3f; display:block; }
+  .err { background:#fde8e6; color:#9b2c20; display:block; }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h1>🏛️ Parliament Session – Teacher Messages</h1>
+    <p>Share your message for tomorrow's session with the children.</p>
+  </header>
+  <form id="f">
+    <label for="teacher">Your name</label>
+    <select id="teacher" required><option value="">Loading names…</option></select>
+
+    <label for="date">Session date</label>
+    <input type="date" id="date" required>
+
+    <label>Type of message</label>
+    <div class="chips" id="types"></div>
+
+    <label for="message">Your message</label>
+    <textarea id="message" maxlength="1000" required
+      placeholder="e.g. Class 8 children did a wonderful job on the water-saving survey. Let us all…"></textarea>
+    <div class="count"><span id="n">0</span> / 1000</div>
+
+    <button type="submit" id="btn">Submit message</button>
+    <div id="out" class="msg"></div>
+  </form>
+</div>
+
+<script>
+  const TYPES = ['Appreciation', 'Announcement', 'Reminder', 'Thought for the day', 'Other'];
+  const chips = document.getElementById('types');
+  TYPES.forEach((t, i) => {
+    chips.insertAdjacentHTML('beforeend',
+      `<input type="radio" name="type" id="t${i}" value="${t}" ${i === 0 ? 'checked' : ''}>
+       <label for="t${i}">${t}</label>`);
+  });
+
+  // Default the date to tomorrow.
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  document.getElementById('date').value =
+    d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+  const msg = document.getElementById('message');
+  msg.addEventListener('input', () => document.getElementById('n').textContent = msg.value.length);
+
+  // Fill teacher dropdown from the "Teachers" tab.
+  google.script.run
+    .withSuccessHandler(names => {
+      const sel = document.getElementById('teacher');
+      sel.innerHTML = '<option value="">— Choose your name —</option>' +
+        names.map(n => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
+      if (!names.length) sel.innerHTML = '<option value="">No names yet – add them in the Teachers tab</option>';
+    })
+    .withFailureHandler(e => show('Could not load names: ' + e.message, false))
+    .getTeachers();
+
+  function show(text, ok) {
+    const o = document.getElementById('out');
+    o.textContent = text; o.className = 'msg ' + (ok ? 'ok' : 'err');
+  }
+
+  document.getElementById('f').addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = document.getElementById('btn');
+    const data = {
+      teacher: document.getElementById('teacher').value,
+      sessionDate: document.getElementById('date').value,
+      type: document.querySelector('input[name=type]:checked').value,
+      message: msg.value
+    };
+    if (!data.teacher || !data.message.trim()) { show('Please choose your name and write a message.', false); return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    google.script.run
+      .withSuccessHandler(() => {
+        show('Thank you, ' + data.teacher + '! Your message has been received. 🙏', true);
+        msg.value = ''; document.getElementById('n').textContent = 0;
+        btn.disabled = false; btn.textContent = 'Submit another message';
+      })
+      .withFailureHandler(err => {
+        show('Sorry, it did not go through: ' + err.message, false);
+        btn.disabled = false; btn.textContent = 'Submit message';
+      })
+      .submitMessage(data);
+  });
+</script>
+</body>
+</html>
