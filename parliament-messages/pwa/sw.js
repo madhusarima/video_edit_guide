@@ -1,5 +1,5 @@
 // Caches the app shell so the app opens instantly and shows a friendly note when offline.
-const CACHE = 'parliament-v1';
+const CACHE = 'parliament-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
