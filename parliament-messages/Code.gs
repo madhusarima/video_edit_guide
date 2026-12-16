@@ -19,7 +19,9 @@ function doGet() {
   setup_();
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Parliament Session – Teacher Messages')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    // Lets the installable app (PWA) show this form inside its window.
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 // Creates the two tabs the first time, with headers.

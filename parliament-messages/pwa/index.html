@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parliament – Teacher Messages</title>
+<meta name="theme-color" content="#2e7d5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parliament">
+<style>
+  html, body { margin:0; height:100%; background:#f3efe2; font-family:"Segoe UI", Roboto, Arial, sans-serif; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0; }
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:14px; text-align:center; padding:24px; color:#2b2b2b; }
+  .screen img { width:96px; height:96px; border-radius:22px; }
+  .spin { width:34px; height:34px; border:4px solid #d8d2bf; border-top-color:#2e7d5b; border-radius:50%;
+          animation:s 1s linear infinite; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .btn { padding:12px 20px; border-radius:12px; background:#2e7d5b; color:#fff; text-decoration:none; font-weight:700; border:0; font-size:1rem; }
+  .hide { display:none !important; }
+  #install { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:5;
+             box-shadow:0 4px 16px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+  <div id="loading" class="screen">
+    <img src="icon-192.png" alt="">
+    <div class="spin"></div>
+    <div>Opening the message box…</div>
+  </div>
+
+  <div id="offline" class="screen hide">
+    <img src="icon-192.png" alt="">
+    <h2 style="margin:0">You're offline</h2>
+    <div>Please connect to the internet to send your message.</div>
+    <button class="btn" onclick="location.reload()">Try again</button>
+  </div>
+
+  <iframe id="app" class="hide" title="Teacher message form" allow="clipboard-write"></iframe>
+  <button id="install" class="btn hide">📲 Install app</button>
+
+<script>
+  // Your Apps Script web app link.
+  const APP_URL = 'https://script.google.com/macros/s/AKfycbxXmyePqWCvHhcHQUKCZt2bZH2Mx0m0QFu30Qaoenu9dG0Y4zFG6d4PNv4GObWGh4VTOA/exec';
+
+  const frame = document.getElementById('app');
+  const show = id => ['loading', 'offline', 'app'].forEach(x =>
+    document.getElementById(x).classList.toggle('hide', x !== id));
+
+  if (!navigator.onLine) {
+    show('offline');
+  } else {
+    frame.src = APP_URL;
+    frame.addEventListener('load', () => show('app'));
+    // If the form cannot be shown inside the app, open it directly instead.
+    setTimeout(() => { if (frame.classList.contains('hide')) location.href = APP_URL; }, 15000);
+  }
+  addEventListener('offline', () => show('offline'));
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  // "Install app" button on Android / Chrome.
+  let promptEvt;
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); promptEvt = e;
+    document.getElementById('install').classList.remove('hide');
+  });
+  document.getElementById('install').onclick = async () => {
+    document.getElementById('install').classList.add('hide');
+    if (promptEvt) { promptEvt.prompt(); promptEvt = null; }
+  };
+</script>
+</body>
+</html>
