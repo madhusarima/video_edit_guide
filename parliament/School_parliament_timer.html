@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School parliament timer</title>
+<meta name="claude:search" content="A timer for a school parliament session where students present bills. The chair lists bills, marks each as very important, important or can be dealt later, and the session time is shared equally; time saved on one bill passes to the very important bills still to come. A large countdown clock shows the bill under discussion, rings a warning bell before time runs out and moves to the next bill in priority order. Works like a debate or meeting agenda timer on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130e);--ink:light-dark(#10201a,#e6f0eb);--mute:light-dark(#53665d,#9db3a8);
+--card:light-dark(#f2f7f4,#0f2019);--line:light-dark(#d5e2db,#22392f);
+--g:#0d5c46;--gd:#08402f;--sf:#e8740c;--nv:light-dark(#1e3a8a,#8aa4f0);--gy:light-dark(#6b7280,#a3aab5);--red:#c81e1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sf);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+input{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--bg);width:100%}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;line-height:1.05;margin:0}
+.scroll{overflow-x:auto}
+header{background:var(--g);color:#fff;padding:14px 16px 0}
+.hd{max-width:1000px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(24px,5vw,34px);flex:1}
+.clock{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.2}
+.clock b{display:block;font:800 20px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+nav{max-width:1000px;margin:12px auto 0;display:flex;gap:4px}
+nav button{color:#fff;opacity:.8;border-radius:12px 12px 0 0;flex:1;max-width:200px}
+nav button.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1000px;margin:auto;padding:20px 16px 60px}
+h2{font-size:26px;margin:28px 0 10px}
+.hint,.small{color:var(--mute);margin:0 0 14px}.small{font-size:14px;margin-top:18px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;background:var(--card);border-radius:16px;padding:16px}
+.set label{font-weight:600;display:grid;gap:4px}
+.set label span{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--mute)}
+.set input[type=number]{width:96px;flex:none}
+.sw{grid-template-columns:auto 1fr!important;align-items:center;gap:10px!important}
+.sw input{width:24px;min-height:24px;height:24px;accent-color:var(--g)}
+.bar{display:flex;height:56px;border-radius:12px;overflow:hidden;background:var(--line);gap:2px}
+.bar div{display:grid;place-items:center;color:#fff;font:700 15px Archivo,sans-serif;overflow:hidden;white-space:nowrap}
+.bar .free{background:transparent;color:var(--mute)}
+.vi{--c:var(--sf)}.im{--c:var(--nv)}.lt{--c:var(--gy)}
+.bar .vi,.bar .im,.bar .lt{background:var(--c)}.bar .held{opacity:.35}
+.note{margin:8px 0 0;color:var(--mute)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.bill{border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
+.bh{display:flex;gap:6px;align-items:center}
+.no{font:800 20px Archivo,sans-serif;width:32px;text-align:center;flex:none;color:var(--c)}
+.ti{font-weight:600}
+.ic{padding:0;width:40px;flex:none;background:var(--card)}
+.pr{display:flex;flex-wrap:wrap;gap:6px}
+.pr button{border:1.5px solid var(--line);font-size:14px;padding:0 12px;flex:1 1 auto}
+.pr button.on{background:var(--c);border-color:var(--c);color:#fff}
+.tm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tm label{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.tm input{width:90px}
+.eq{font:700 17px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.add{width:100%;border:2px dashed var(--line);color:var(--g)}
+:root[data-theme=dark] .add{color:#7fd3b0}
+.primary{background:var(--g);color:#fff;font-size:18px;padding:0 24px}
+.row2{display:flex;justify-content:flex-end;margin-top:18px;gap:10px;flex-wrap:wrap}
+.link{color:var(--g);text-decoration:underline;padding:0 4px;min-height:auto}
+:root[data-theme=dark] .link{color:#7fd3b0}
+/* stage */
+.stage{background:var(--g);color:#fff;border-radius:22px;padding:22px 16px 20px;text-align:center;transition:background .4s}
+.stage.warn{background:#b45309}.stage.over{background:var(--red)}
+.meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.chip{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 12px}
+.chip.vi{background:var(--sf)}
+.now{font-size:13px;opacity:.85;margin-top:14px}
+.stage h2{font-size:clamp(28px,6.5vw,48px);margin:2px 0 4px}
+.by{opacity:.9;margin:0}
+.dial{position:relative;display:block;width:min(76vw,340px);aspect-ratio:1;margin:16px auto 10px;padding:0;border-radius:50%;color:#fff}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:12}
+.dial .tr{stroke:rgba(255,255,255,.2)}
+.dial .pg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.dial span{position:relative;display:block}
+#tm{font:800 clamp(56px,19vw,104px)/1 Archivo,sans-serif;font-stretch:110%;font-variant-numeric:tabular-nums}
+#sub{font-size:15px;font-weight:500;opacity:.9;margin-top:6px}
+.ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;max-width:520px;margin:auto}
+.ctl button{background:rgba(255,255,255,.16);color:#fff;min-height:56px}
+.ctl .big{background:#fff;color:var(--gd);font-size:20px}
+.stage.warn .big{color:#7c2d12}.stage.over .big{color:var(--red)}
+.ctl .next{grid-column:1/-1;background:rgba(0,0,0,.22)}
+.strip{display:flex;justify-content:center;gap:10px 24px;flex-wrap:wrap;margin-top:16px;font-size:15px}
+.strip b{font:700 18px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.up{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.up li{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:8px 8px 8px 12px}
+.up .t{flex:1;line-height:1.3}.up .t small{display:block;color:var(--mute)}
+.up .eq{flex:none}
+.up button{background:var(--card);font-size:14px;flex:none}
+.empty{color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{font:600 16px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.plus{color:#15803d}.minus{color:var(--red)}
+:root[data-theme=dark] .plus{color:#6ee7a0}:root[data-theme=dark] .minus{color:#f87171}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:18px}
+.tot div{background:var(--card);border-radius:14px;padding:12px}
+.tot b{display:block;font:800 28px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:160px;font:14px/1.4 Hind,sans-serif;margin-top:10px;border-radius:10px;padding:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}
+#dlg[hidden]{display:none}
+#dlg>div{background:var(--bg);border-radius:18px;padding:20px;max-width:400px;width:100%}
+#dlg p{margin:0 0 16px;font-size:17px}
+#dlg .row2{margin:0}
+.ghost{background:var(--card)}
+/* bill points on stage */
+.ptsin{min-height:132px;margin-top:0}
+.stage.has-pts{display:grid;gap:22px}
+.rcol{text-align:left}
+.rcol h3{font-size:clamp(17px,1.4vw,26px);opacity:.85;margin:0 0 10px;font-weight:700}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pts button{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;width:100%;text-align:left;background:rgba(255,255,255,.11);color:#fff;border-radius:14px;padding:12px 16px;font-weight:400;min-height:56px}
+.pts .cd{grid-row:span 2;font:800 clamp(16px,1.5vw,28px)/1 Archivo,sans-serif;background:#fff;color:var(--gd);border-radius:10px;padding:8px 10px;align-self:start;min-width:2.6em;text-align:center}
+.pts .pt{font:700 clamp(19px,1.75vw,34px)/1.15 "Baloo 2",sans-serif}
+.pts .pd{font-size:clamp(15px,1.3vw,26px);line-height:1.3;opacity:.92}
+.pts li.on button{background:#fff;color:#10201a;box-shadow:0 0 0 4px var(--sf)}
+.pts li.on .cd{background:var(--sf);color:#fff}
+.pts li.on .pd{opacity:1}
+.fs{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;min-height:30px;padding:0 12px;font-size:14px}
+@media(min-width:1000px) and (orientation:landscape){
+ body.run main{max-width:1840px;padding-top:14px}
+ .stage.has-pts{grid-template-columns:minmax(400px,.85fr) 1.5fr;align-items:center;padding:26px 30px}
+ .has-pts .dial{width:min(27vw,460px)}
+ .has-pts #tm{font-size:clamp(64px,6.5vw,128px)}
+ .has-pts h2{font-size:clamp(30px,2.8vw,54px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font:500 14px Hind,sans-serif}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <h1>School parliament timer</h1>
+    <div class="clock">Session time left<b id="hclock">60:00</b></div>
+  </div>
+  <nav>
+    <button data-tab="plan">Plan bills</button>
+    <button data-tab="run">Session</button>
+    <button data-tab="sum">Summary</button>
+  </nav>
+</header>
+<main id="app"></main>
+<div id="dlg" hidden><div><p></p><div class="row2"><button class="ghost" data-act="no">Cancel</button><button class="primary" data-act="yes">Yes</button></div></div></div>
+
+<script>
+{
+const K='school-parliament-timer-v2';
+const PRI=[null,{n:'Very important',c:'vi'},{n:'Important',c:'im'},{n:'Can be dealt later',c:'lt'}];
+const rid=()=>Math.random().toString(36).slice(2,9);
+const mk=(title,by,pri,pts='')=>({id:rid(),title,by,pri,pts,cur:-1,min:'',st:'wait',base:0,bonus:0,used:0});
+const parsePts=b=>String(b.pts||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{
+  const m=x.match(/^([A-Za-z]{1,3}\d{1,2})[.)]?\s+(.*)$/);let c='',r=x;if(m){c=m[1];r=m[2]}
+  const k=r.indexOf(':');return k>0?{c,t:r.slice(0,k).trim(),d:r.slice(k+1).trim()}:{c,t:r,d:''}});
+const fresh=()=>({total:60,warn:1,auto:true,tab:'plan',run:null,bills:[
+  mk('Ground Ministry & Infrastructure','',2,`G1. Classroom ventilation: Fans not working or noisy → repair them and add fans where needed
+G2. Classroom furniture: Benches and tables loose or unstable → repair all damaged furniture
+G3. Classroom doors: Doors let in dust and small animals → repair the doors
+G4. Classroom flooring: Holes in floors make people trip and fall → repair the floors
+G5. Playground maintenance: Water entering Ground 3, bad smell → a permanent solution`),
+  mk('Sanitation Ministry','',2,`S1. Washroom cleanliness: Washrooms not always clean, floors muddy → regular cleaning and upkeep
+S2. Availability of soap: Soap often missing → keep soap available, especially after duties
+S3. Classroom cleanliness: Classrooms and benches not cleaned well → a better cleaning system`),
+  mk('Lunch Ministry','',2,`L1. Responsibilities of lunch ministers: Complaints ignored, ministers not visiting classes → listen and do their duties
+L2. Rotation of lunch leaders: Change lunch leaders regularly → everyone gets a chance to lead
+L3. Checking lunch essentials: Spoons and napkins not checked → keep a proper record
+L4. Lunch timings: Slow eating delays cleaning and the next period → better lunchtime management`),
+  mk('Academics & Interactive Pedagogy','',2,`A1. Homework load: Too much homework, many deadlines → a balanced schedule with time for hobbies
+A2. Homework diaries: WhatsApp homework depends on parents' phones → bring back homework diaries
+A3. Maintenance of files: Worksheets filed after long gaps → regular, systematic filing
+A4. Understanding concepts: Teachers move on too soon → more time and simpler explanations
+A5. Interactive teaching: Too much note-writing → more discussions, demonstrations, experiments and activities`),
+  mk('Sports & Creative Guilds','',2,`SP1. Inter-school competitions: Identify talented players → train them for inter-school sports
+SP2. Use of games periods: A few students' indiscipline costs everyone games time → a fair solution
+SP3. Sports facilities: Equipment and facilities not enough → improve them where needed
+SP4. Equal chances in craft: Materials and chances not shared equally → a fair chance for every student`),
+  mk('Well-Being & Student Rights','',2,`W1. Bullying: Some students are bullied and teased → dignity for all, action against bullying
+W2. Classroom discipline: Some students disturb lessons → a fair and effective way to handle it
+W3. Behaviour of student leaders: Some leaders shout and don't work themselves → respect everyone, lead by example
+W4. Fair distribution of duties: Same students get the same duties → fair rotation of duties
+W5. Respect for property: Respect school property and others' belongings`),
+  mk('Cultural Ministry','',2,`C1. Availability and management of resources: Time is lost searching for materials and equipment → the office clerk could organise and issue them, saving learning time`),
+  mk('Gardening & Environment Ministry','',2,`E1. Unpleasant surroundings: Bad smells enter classrooms through the windows → find the sources and fix them`),
+  mk('Srujanodayam Ministry','',2,`SR1. Cooperation during practice: Disagreements over leadership and shared equipment in rehearsals → equal chances, mutual respect and cooperation`),
+  mk('Bus Ministry','',2,`B1. Seating arrangements and supervision: Fair rotation of bus seats and regular teacher supervision → more space and a comfortable journey for everyone`)]});
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.bills))S=fresh();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{const neg=s<0;s=Math.abs(Math.round(s));return (neg?'−':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const ordered=()=>S.bills.map((b,i)=>[b,i]).sort((a,b)=>a[0].pri-b[0].pri||a[1]-b[1]).map(a=>a[0]);
+const frozen=b=>b.st==='done'||b.st==='run';
+const running=()=>S.bills.find(x=>x.st==='run');
+const current=()=>running()||ordered().find(x=>x.st==='wait');
+
+/* equal share of what is not fixed */
+function base(b){
+  if(frozen(b))return b.base;
+  if(+b.min>0)return Math.round(b.min*60);
+  let rest=S.total*60,n=0;
+  for(const x of S.bills){if(frozen(x))rest-=x.base;else if(+x.min>0)rest-=x.min*60;else n++}
+  return Math.max(0,Math.floor(rest/Math.max(n,1)));
+}
+/* time saved (or overspent) so far, available to coming bills */
+function pool(){
+  let p=0;
+  for(const x of S.bills){
+    if(x.st==='done')p+=x.base-x.used;
+    else if(x.st==='held')p+=base(x);
+    else if(x.st==='run')p-=x.bonus;
+  }
+  return p;
+}
+function topGroup(){
+  const rem=S.bills.filter(x=>x.st==='wait');
+  const t=Math.min(...rem.filter(x=>x.pri<3).map(x=>x.pri));
+  return isFinite(t)?t:3;
+}
+function bonusFor(b){
+  const P=pool(),rem=S.bills.filter(x=>x.st==='wait');
+  if(!rem.includes(b)||Math.abs(P)<1)return 0;
+  if(P<0)return Math.max(Math.round(P/rem.length),Math.min(0,60-base(b)));
+  const t=topGroup();
+  return b.pri===t?Math.round(P/rem.filter(x=>x.pri===t).length):0;
+}
+const allot=b=>frozen(b)?b.base+b.bonus:base(b)+bonusFor(b);
+const left=()=>{const r=S.run;if(!r)return 0;return r.endAt?(r.endAt-Date.now())/1000:r.left};
+function sessLeft(){
+  let u=0;for(const x of S.bills)if(x.st==='done')u+=x.used;
+  const r=running();if(r)u+=Math.max(0,r.base+r.bonus-left());
+  return S.total*60-u;
+}
+
+/* bell */
+let ac=null;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function strike(t){
+  const a=ac,m=a.createGain();m.gain.value=.55;m.connect(a.destination);
+  [[1,.6],[2,.3],[2.76,.22],[5.4,.1]].forEach(([k,g])=>{
+    const o=a.createOscillator(),v=a.createGain();
+    o.type='sine';o.frequency.value=700*k;
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);
+    v.gain.exponentialRampToValueAtTime(.0001,t+2.6/Math.sqrt(k));
+    o.connect(v);v.connect(m);o.start(t);o.stop(t+3)});
+}
+function bell(n){
+  const a=audio();
+  if(a){const t=a.currentTime+.05;for(let i=0;i<n;i++)strike(t+i*.75)}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300].slice(0,n*2-1))}catch(e){}
+}
+let wl=null;
+async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+
+/* actions */
+function startPause(){
+  audio();
+  let b=running();
+  if(!b){
+    b=current();if(!b)return;
+    const bs=base(b),bn=bonusFor(b);
+    b.base=bs;b.bonus=bn;b.st='run';b.used=0;
+    S.run={endAt:Date.now()+(bs+bn)*1000,left:bs+bn,warned:bs+bn<=S.warn*60,rang:false};
+    wake();
+  }else if(S.run.endAt){S.run.left=left();S.run.endAt=null}
+  else{S.run.endAt=Date.now()+S.run.left*1000;wake()}
+  save();render();
+}
+function finish(){
+  const b=running();if(!b)return;
+  let l=left();if(S.auto)l=Math.max(l,0);
+  b.used=Math.max(0,Math.round(b.base+b.bonus-l));b.st='done';S.run=null;
+  save();render();
+}
+function addMin(d){
+  const b=running();if(!b)return;
+  if(d<0&&left()<=65)return;
+  b.bonus+=d*60;
+  if(S.run.endAt)S.run.endAt+=d*60000;else S.run.left+=d*60;
+  const l=left();
+  if(l>S.warn*60)S.run.warned=false;
+  if(l>0)S.run.rang=false;
+  save();render();
+}
+function tick(){
+  if(S.run&&S.run.endAt){
+    const l=left();
+    if(!S.run.warned&&l<=S.warn*60&&l>0){S.run.warned=true;bell(2);save()}
+    if(!S.run.rang&&l<=0){S.run.rang=true;bell(3);save();if(S.auto){finish();return}}
+  }
+  upd();
+}
+
+/* views */
+const bar=()=>{
+  const o=ordered(),T=S.total*60;let sum=0;
+  const seg=o.map((b,i)=>{const s=base(b);sum+=s;return `<div class="${PRI[b.pri].c}${b.st==='held'?' held':''}" style="flex:${s} 1 0" title="${esc(b.title)}">${i+1}</div>`}).join('');
+  return seg+(T-sum>0?`<div class="free" style="flex:${T-sum} 1 0">free</div>`:'');
+};
+function barNote(){
+  const o=ordered(),T=S.total*60,sum=o.reduce((s,b)=>s+base(b),0);
+  const auto=o.filter(b=>!frozen(b)&&!(+b.min>0));
+  if(sum>T+1)return `Fixed times add up to ${fmt(sum)}, more than the ${S.total} min session. Shorten some fixed times.`;
+  return `${o.length} bills share ${S.total} min.`+(auto.length?` Bills without a fixed time get ${fmt(base(auto[0]))} each.`:'');
+}
+function eqText(b){
+  if(b.st==='done')return `Used ${fmt(b.used)}`;
+  if(b.st==='run')return 'Being discussed';
+  if(b.st==='held')return 'Held over';
+  return fmt(base(b));
+}
+function card(b,i){
+  const lock=frozen(b),dis=lock?'disabled':'';
+  return `<article class="bill ${PRI[b.pri].c}" data-id="${b.id}">
+  <div class="bh"><span class="no">${i+1}</span>
+   <input class="ti" data-f="title" value="${esc(b.title)}" placeholder="Name of the bill" aria-label="Bill name" ${dis}>
+   <button class="ic" data-act="up" aria-label="Move up" ${dis}>↑</button><button class="ic" data-act="dn" aria-label="Move down" ${dis}>↓</button><button class="ic" data-act="del" aria-label="Remove bill" ${dis}>✕</button></div>
+  <input data-f="by" value="${esc(b.by)}" placeholder="Presented by (name, class)" aria-label="Presented by" ${dis}>
+  <div class="pr" role="group" aria-label="Priority">${[1,2,3].map(p=>`<button data-act="pri" data-p="${p}" class="${PRI[p].c}${p===b.pri?' on':''}" aria-pressed="${p===b.pri}" ${dis}>${PRI[p].n}</button>`).join('')}</div>
+  <textarea class="ptsin" data-f="pts" aria-label="Bills to show on screen" placeholder="Bills to show on screen, one per line, e.g.&#10;G1. Classroom ventilation: Fans not working → repair them" ${dis}>${esc(b.pts)}</textarea>
+  <div class="tm"><label>Fixed time <input type="number" data-f="min" min="0" step="0.5" inputmode="decimal" value="${esc(b.min)}" placeholder="auto" aria-label="Fixed minutes" ${dis}> min</label><span class="eq">${eqText(b)}</span></div>
+  </article>`;
+}
+function rPlan(){
+  const o=ordered();
+  return `<div class="set">
+   <label>Session length<span><input id="total" type="number" min="1" max="600" inputmode="numeric" value="${S.total}"> minutes</span></label>
+   <label>Warning bell<span><input id="warn" type="number" min="0" max="30" step="0.5" inputmode="decimal" value="${S.warn}"> min before time ends</span></label>
+   <label class="sw"><input id="auto" type="checkbox" ${S.auto?'checked':''}><span>When a bill's time is up, close it and bring up the next bill</span></label>
+  </div>
+  <h2>Time for each bill</h2>
+  <div class="bar" id="bar">${bar()}</div>
+  <p class="note" id="note">${barNote()}</p>
+  <div class="key"><span class="vi">Very important</span><span class="im">Important</span><span class="lt">Can be dealt later</span></div>
+  <h2>Order of business</h2>
+  <p class="hint">Bills are taken up in priority order. Time left unused on any bill goes to the very important bills still to come (then to important ones).</p>
+  <div id="list">${o.map(card).join('')}</div>
+  <button class="add" data-act="add">+ Add a bill</button>
+  <div class="row2"><button class="ghost" data-act="reset">Reset session times</button><button class="primary" data-act="go">Go to session →</button></div>
+  <p class="small">The list is filled in with the ministries and bills of 17 December 2026; edit or replace them. Each line in the box under a ministry shows on screen during the session. <button class="link" data-act="blank">Start a blank list</button></p>`;
+}
+function rRun(){
+  const o=ordered(),b=current(),listed=o.filter(x=>x.st!=='held');
+  const held=o.filter(x=>x.st==='held');
+  const heldHTML=held.length?`<h2>Held over</h2><ul class="up">${held.map(x=>`<li class="${PRI[x.pri].c}" data-id="${x.id}"><span class="t">${esc(x.title)||'Untitled bill'}<small>${esc(x.by)}</small></span><button data-act="back">Bring back</button></li>`).join('')}</ul>`:'';
+  if(!b)return `<section class="stage"><h2>All bills have been discussed</h2><p class="by">Session time left: ${fmt(sessLeft())}</p><div class="row2" style="justify-content:center"><button class="ctl big" style="background:#fff;color:var(--gd)" data-tab="sum">See the summary</button></div></section>${heldHTML}`;
+  const r=running(),on=r&&S.run.endAt;
+  const up=o.filter(x=>x.st==='wait'&&x!==b);
+  const t=topGroup(),grp=t===1?'very important':t===2?'important':'remaining';
+  const P=parsePts(b);
+  const ptsHTML=P.length?`<div class="rcol" data-id="${b.id}"><h3>${P.length===1?'The bill':P.length+' bills'} from this ministry · tap the one being discussed</h3><ol class="pts">${P.map((p,i)=>`<li class="${i===b.cur?'on':''}"><button data-act="pt" data-i="${i}" aria-pressed="${i===b.cur}">${p.c?`<span class="cd">${esc(p.c)}</span>`:''}<span class="pt">${esc(p.t)}</span>${p.d?`<span class="pd">${esc(p.d)}</span>`:''}</button></li>`).join('')}</ol></div>`:'';
+  return `<section class="stage${P.length?' has-pts':''}" id="stage"><div class="lcol">
+   <div class="meta"><span class="chip">Ministry ${listed.indexOf(b)+1} of ${listed.length}</span><span class="chip ${PRI[b.pri].c}">${PRI[b.pri].n}</span><button class="fs" data-act="fs">⛶ Full screen</button></div>
+   <p class="now">${r?'Now discussing':'Up now'}</p>
+   <h2>${esc(b.title)||'Untitled bill'}</h2>
+   <p class="by">${esc(b.by)}</p>
+   <button class="dial" id="dial" data-act="sp" aria-label="${on?'Pause':'Start'} timer">
+     <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="90"/><circle class="pg" id="pg" cx="100" cy="100" r="90" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg>
+     <span id="tm">0:00</span><span id="sub"></span>
+   </button>
+   <div class="ctl">
+     <button data-act="m1" ${r?'':'disabled'}>− 1 min</button>
+     <button class="big" data-act="sp">${!r?'Start':on?'Pause':'Resume'}</button>
+     <button data-act="p1" ${r?'':'disabled'}>+ 1 min</button>
+     ${r?`<button class="next" data-act="fin">Close this bill → next</button>`:`<button class="next" data-act="hold" data-id="${b.id}">Hold over this bill for later</button>`}
+   </div>
+   <div class="strip"><span>Session left <b id="sess"></b></span><span>Saved time <b id="pool"></b> → ${grp} bills</span></div>
+  </div>${ptsHTML}</section>
+  <h2>Coming up</h2>
+  ${up.length?`<ul class="up">${up.map(x=>`<li class="${PRI[x.pri].c}" data-id="${x.id}"><span class="t">${esc(x.title)||'Untitled bill'}<small>${PRI[x.pri].n}${parsePts(x).length?' · '+parsePts(x).map(p=>p.c).filter(Boolean).join(', '):''}${x.by?' · '+esc(x.by):''}</small></span><span class="eq">${fmt(allot(x))}</span><button data-act="hold">Hold</button></li>`).join('')}</ul>`:'<p class="empty">This is the last bill.</p>'}
+  ${heldHTML}`;
+}
+function rSum(){
+  const o=ordered();let used=0;for(const x of o)if(x.st==='done')used+=x.used;
+  const r=running();if(r)used+=Math.max(0,r.base+r.bonus-left());
+  const st={wait:'Not yet',run:'Being discussed',done:'Discussed',held:'Held over'};
+  return `<div class="tot"><div>Session<b>${S.total}:00</b></div><div>Time used<b>${fmt(used)}</b></div><div>Time left<b>${fmt(S.total*60-used)}</b></div><div>Bills discussed<b>${o.filter(x=>x.st==='done').length} / ${o.length}</b></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Bill</th><th>Priority</th><th>Time given</th><th>Time used</th><th>Saved</th><th>Status</th></tr></thead><tbody>
+  ${o.map((x,i)=>{const g=allot(x),d=x.st==='done'?g-x.used:null;
+    return `<tr><td class="n">${i+1}</td><td>${esc(x.title)||'Untitled bill'}${x.by?`<br><small>${esc(x.by)}</small>`:''}</td><td>${PRI[x.pri].n}</td><td class="n">${x.st==='held'?'':fmt(g)}</td><td class="n">${x.st==='done'?fmt(x.used):''}</td><td class="n ${d==null?'':d>=0?'plus':'minus'}">${d==null?'':(d>=0?'+':'')+fmt(d)}</td><td>${st[x.st]}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <div class="row2"><button class="primary" data-act="copy">Copy summary</button></div><div id="copyout"></div>`;
+}
+function upd(){
+  $('#hclock').textContent=fmt(sessLeft());
+  const tm=$('#tm');if(!tm)return;
+  const b=running(),w=current();if(!w)return;
+  const a=allot(w),l=b?left():a;
+  tm.textContent=l<0?'+'+fmt(-l):fmt(l);
+  $('#pg').setAttribute('stroke-dashoffset',(565.5*(1-Math.max(0,Math.min(1,a>0?l/a:0)))).toFixed(1));
+  const stg=$('#stage');
+  stg.classList.toggle('warn',!!b&&l>0&&l<=S.warn*60);
+  stg.classList.toggle('over',!!b&&l<=0);
+  $('#sub').textContent=!b?'Tap to start':!S.run.endAt?'Paused · tap to resume':l<=0?'Time is up · extra time':l<=S.warn*60?'Time to wind up':'Tap to pause';
+  $('#sess').textContent=fmt(sessLeft());
+  $('#pool').textContent=fmt(pool());
+}
+function render(){
+  document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('on',n.dataset.tab===S.tab));
+  document.body.classList.toggle('run',S.tab==='run');
+  $('#app').innerHTML=S.tab==='plan'?rPlan():S.tab==='run'?rRun():rSum();
+  upd();
+}
+function refreshPlan(){
+  const bb=$('#bar');if(!bb)return;
+  bb.innerHTML=bar();$('#note').textContent=barNote();
+  document.querySelectorAll('.bill').forEach(el=>{const b=S.bills.find(x=>x.id===el.dataset.id);if(b)el.querySelector('.eq').textContent=eqText(b)});
+  upd();
+}
+const ask=(msg,ok)=>{const d=$('#dlg');d.querySelector('p').textContent=msg;d.hidden=false;d._ok=ok};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+  if(t.dataset.tab){S.tab=t.dataset.tab;save();render();window.scrollTo(0,0);return}
+  const act=t.dataset.act,el=t.closest('[data-id]'),b=el&&S.bills.find(x=>x.id===el.dataset.id);
+  const dlg=$('#dlg');
+  if(act==='yes'){dlg.hidden=true;dlg._ok&&dlg._ok();return}
+  if(act==='no'){dlg.hidden=true;return}
+  if(act==='sp')return startPause();
+  if(act==='fin')return finish();
+  if(act==='p1')return addMin(1);
+  if(act==='m1')return addMin(-1);
+  if(act==='fs'){const d=document;try{d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()}catch(err){}return}
+  if(act==='pt'&&b){const i=+t.dataset.i;b.cur=b.cur===i?-1:i}
+  else if(act==='hold'&&b){b.st='held'}
+  else if(act==='back'&&b){b.st='wait'}
+  else if(act==='pri'&&b&&!frozen(b)){b.pri=+t.dataset.p}
+  else if((act==='up'||act==='dn')&&b){
+    const o=ordered(),same=o.filter(x=>x.pri===b.pri),k=same.indexOf(b),n=same[act==='up'?k-1:k+1];
+    if(!n||frozen(n))return;
+    const i=S.bills.indexOf(b),j=S.bills.indexOf(n);S.bills[i]=n;S.bills[j]=b;
+  }
+  else if(act==='del'&&b){return ask(`Remove “${b.title||'this bill'}” from the list?`,()=>{S.bills=S.bills.filter(x=>x!==b);save();render()})}
+  else if(act==='add'){const nb=mk('','',2);S.bills.push(nb);save();render();const inp=document.querySelector(`[data-id="${nb.id}"] .ti`);inp&&inp.focus();return}
+  else if(act==='go'){S.tab='run';audio()}
+  else if(act==='reset'){return ask('Start the session again? All bills go back to “not yet” and the clock resets. The list of bills stays.',()=>{for(const x of S.bills){x.st='wait';x.base=0;x.bonus=0;x.used=0}S.run=null;save();render()})}
+  else if(act==='blank'){return ask('Clear all bills and start a blank list?',()=>{S.bills=[mk('','',1)];S.run=null;save();render()})}
+  else if(act==='copy'){
+    const lines=[`School parliament session — ${S.total} min`];
+    ordered().forEach((x,i)=>lines.push(`${i+1}. ${x.title||'Untitled bill'}${x.by?' ('+x.by+')':''} — ${PRI[x.pri].n} — ${x.st==='done'?'used '+fmt(x.used)+' of '+fmt(allot(x)):x.st==='held'?'held over':'given '+fmt(allot(x))+', not yet discussed'}`));
+    const txt=lines.join('\n'),out=$('#copyout');
+    Promise.resolve().then(()=>navigator.clipboard.writeText(txt)).then(()=>{out.innerHTML='<p class="note">Copied. Paste it in WhatsApp or a document.</p>'},()=>{out.innerHTML='<textarea readonly></textarea>';out.firstChild.value=txt;out.firstChild.select()});
+    return;
+  }
+  else return;
+  save();render();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='total'){const v=+t.value;if(v>0){S.total=v;save();refreshPlan()}return}
+  if(t.id==='warn'){const v=+t.value;if(v>=0){S.warn=v;save()}return}
+  if(t.id==='auto'){S.auto=t.checked;save();return}
+  const f=t.dataset.f;if(!f)return;
+  const b=S.bills.find(x=>x.id===t.closest('[data-id]').dataset.id);if(!b)return;
+  b[f]=f==='min'?(t.value===''?'':Math.max(0,+t.value)):t.value;
+  save();if(f==='min')refreshPlan();
+});
+document.addEventListener('change',e=>{if(e.target.id==='auto'){S.auto=e.target.checked;save()}});
+document.addEventListener('keydown',e=>{
+  if(S.tab==='run'&&e.code==='Space'&&!e.target.closest('input,button,textarea')){e.preventDefault();startPause()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.run&&S.run.endAt)wake()});
+render();
+setInterval(tick,250);
+}
+</script>
+</body>
+</html>
