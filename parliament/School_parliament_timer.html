@@ -130,7 +130,10 @@ textarea{width:100%;min-height:160px;font:14px/1.4 Hind,sans-serif;margin-top:10
  body.run main{max-width:1840px;padding-top:14px}
  .stage.has-pts{grid-template-columns:minmax(400px,.85fr) 1.5fr;align-items:center;padding:26px 30px}
  .has-pts .dial{width:min(27vw,460px)}
- .has-pts #tm{font-size:clamp(64px,6.5vw,128px)}
+ .has-pts #tm{font-size:clamp(60px,5.6vw,112px)}
+ .pts.few .pt{font-size:clamp(24px,2.4vw,46px)}
+ .pts.few .pd{font-size:clamp(19px,1.9vw,36px);line-height:1.35}
+ .pts.few button{padding:22px 26px;gap:8px 20px}
  .has-pts h2{font-size:clamp(30px,2.8vw,54px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -155,7 +158,7 @@ textarea{width:100%;min-height:160px;font:14px/1.4 Hind,sans-serif;margin-top:10
 
 <script>
 {
-const K='school-parliament-timer-v2';
+const K='school-parliament-timer-v3';
 const PRI=[null,{n:'Very important',c:'vi'},{n:'Important',c:'im'},{n:'Can be dealt later',c:'lt'}];
 const rid=()=>Math.random().toString(36).slice(2,9);
 const mk=(title,by,pri,pts='')=>({id:rid(),title,by,pri,pts,cur:-1,min:'',st:'wait',base:0,bonus:0,used:0});
@@ -163,36 +166,36 @@ const parsePts=b=>String(b.pts||'').split('\n').map(x=>x.trim()).filter(Boolean)
   const m=x.match(/^([A-Za-z]{1,3}\d{1,2})[.)]?\s+(.*)$/);let c='',r=x;if(m){c=m[1];r=m[2]}
   const k=r.indexOf(':');return k>0?{c,t:r.slice(0,k).trim(),d:r.slice(k+1).trim()}:{c,t:r,d:''}});
 const fresh=()=>({total:60,warn:1,auto:true,tab:'plan',run:null,bills:[
-  mk('Ground Ministry & Infrastructure','',2,`G1. Classroom ventilation: Fans not working or noisy → repair them and add fans where needed
-G2. Classroom furniture: Benches and tables loose or unstable → repair all damaged furniture
-G3. Classroom doors: Doors let in dust and small animals → repair the doors
-G4. Classroom flooring: Holes in floors make people trip and fall → repair the floors
-G5. Playground maintenance: Water entering Ground 3, bad smell → a permanent solution`),
-  mk('Sanitation Ministry','',2,`S1. Washroom cleanliness: Washrooms not always clean, floors muddy → regular cleaning and upkeep
-S2. Availability of soap: Soap often missing → keep soap available, especially after duties
-S3. Classroom cleanliness: Classrooms and benches not cleaned well → a better cleaning system`),
-  mk('Lunch Ministry','',2,`L1. Responsibilities of lunch ministers: Complaints ignored, ministers not visiting classes → listen and do their duties
-L2. Rotation of lunch leaders: Change lunch leaders regularly → everyone gets a chance to lead
-L3. Checking lunch essentials: Spoons and napkins not checked → keep a proper record
-L4. Lunch timings: Slow eating delays cleaning and the next period → better lunchtime management`),
-  mk('Academics & Interactive Pedagogy','',2,`A1. Homework load: Too much homework, many deadlines → a balanced schedule with time for hobbies
-A2. Homework diaries: WhatsApp homework depends on parents' phones → bring back homework diaries
-A3. Maintenance of files: Worksheets filed after long gaps → regular, systematic filing
-A4. Understanding concepts: Teachers move on too soon → more time and simpler explanations
-A5. Interactive teaching: Too much note-writing → more discussions, demonstrations, experiments and activities`),
-  mk('Sports & Creative Guilds','',2,`SP1. Inter-school competitions: Identify talented players → train them for inter-school sports
-SP2. Use of games periods: A few students' indiscipline costs everyone games time → a fair solution
-SP3. Sports facilities: Equipment and facilities not enough → improve them where needed
-SP4. Equal chances in craft: Materials and chances not shared equally → a fair chance for every student`),
-  mk('Well-Being & Student Rights','',2,`W1. Bullying: Some students are bullied and teased → dignity for all, action against bullying
-W2. Classroom discipline: Some students disturb lessons → a fair and effective way to handle it
-W3. Behaviour of student leaders: Some leaders shout and don't work themselves → respect everyone, lead by example
-W4. Fair distribution of duties: Same students get the same duties → fair rotation of duties
-W5. Respect for property: Respect school property and others' belongings`),
-  mk('Cultural Ministry','',2,`C1. Availability and management of resources: Time is lost searching for materials and equipment → the office clerk could organise and issue them, saving learning time`),
-  mk('Gardening & Environment Ministry','',2,`E1. Unpleasant surroundings: Bad smells enter classrooms through the windows → find the sources and fix them`),
-  mk('Srujanodayam Ministry','',2,`SR1. Cooperation during practice: Disagreements over leadership and shared equipment in rehearsals → equal chances, mutual respect and cooperation`),
-  mk('Bus Ministry','',2,`B1. Seating arrangements and supervision: Fair rotation of bus seats and regular teacher supervision → more space and a comfortable journey for everyone`)]});
+  mk('Ground Ministry & Infrastructure','',2,`G1. Classroom ventilation: Some classroom fans are not working properly, while others are making noise. Both students and teachers are experiencing discomfort due to insufficient ventilation. We request the repair of existing fans and installation of additional fans wherever necessary.
+G2. Classroom furniture: Many benches and tables have loose or missing screws and nuts. Some are unstable, making it difficult for us to sit and write comfortably. We request that all damaged furniture be repaired.
+G3. Classroom doors: Some classroom doors need repairs to prevent dust and small animals from entering the classrooms.
+G4. Classroom flooring: There are holes in some classroom floors, causing students and teachers to trip and fall. We request that these be repaired.
+G5. Playground maintenance: Water is entering Ground 3, making it difficult for us to play and creating an unpleasant smell. We request a permanent solution to this problem.`),
+  mk('Sanitation Ministry','',2,`S1. Washroom cleanliness: Our washrooms are not always clean, and sometimes the floors are muddy. We request regular cleaning and better maintenance of washrooms.
+S2. Availability of soap: Soap is not always available in the washrooms. We request that soap be made available regularly, especially for washing our hands after completing our duties.
+S3. Classroom cleanliness: Classrooms and benches are not being cleaned properly. We request a better system for maintaining classroom cleanliness.`),
+  mk('Lunch Ministry','',2,`L1. Responsibilities of lunch ministers: When we approach lunch ministers with our problems, we sometimes feel that our complaints are ignored. Lunch ministers are also not visiting classrooms regularly. We request them to listen to our concerns and carry out their responsibilities properly.
+L2. Rotation of lunch leaders: We request that lunch leaders be changed regularly so that everyone gets an opportunity to take responsibility.
+L3. Checking lunch essentials: Spoons and napkins are not being checked regularly. We suggest maintaining a proper record.
+L4. Lunch timings: Some students are taking too much time to finish their lunch, resulting in delays in cleaning classrooms and starting the next period. We request better management of lunchtime.`),
+  mk('Academics & Interactive Pedagogy','',2,`A1. Homework load: We feel that the homework load has increased and that managing several submission deadlines is becoming difficult. We request a more balanced homework schedule so that we also have time for hobbies and other activities.
+A2. Homework diaries: Receiving homework through WhatsApp is sometimes inconvenient because we depend on our parents' mobile phones. We request the reintroduction of homework diaries.
+A3. Maintenance of files: When worksheets are filed after long intervals, it becomes difficult to organise them properly. We request a more regular and systematic filing arrangement.
+A4. Understanding concepts: Sometimes teachers move on to the next topic before we have completely understood the previous one. We request sufficient time and simpler explanations to understand concepts.
+A5. Interactive teaching: We would like our classes to include more discussions, demonstrations, experiments and activities rather than spending most of the time writing notes and solving problems.`),
+  mk('Sports & Creative Guilds','',2,`SP1. Inter-school competitions: We would like our school to provide opportunities for students to participate in inter-school sports competitions by identifying talented players and providing them with proper training.
+SP2. Utilisation of games periods: Due to arguments and indiscipline among a few students, everyone sometimes loses valuable games time. We request a fair solution that does not affect the entire group.
+SP3. Sports facilities: We feel that some of the equipment and facilities required for playing games are insufficient. We request improvements wherever necessary.
+SP4. Equal opportunities in craft activities: We feel that craft materials and opportunities are not always distributed equally. We request that every student be given a fair opportunity to participate and demonstrate their abilities.`),
+  mk('Well-Being & Student Rights','',2,`W1. Bullying: Some students experience bullying, teasing and disrespectful behaviour from other students. We request that everyone be treated with dignity and that appropriate action be taken against bullying.
+W2. Classroom discipline: Some students disturb others during lessons, making it difficult for us to concentrate and learn. We request a fair and effective way of addressing such behaviour.
+W3. Behaviour of student leaders: Some student leaders shout at students while assigning duties and do not always participate in the work themselves. We expect our leaders to treat everyone respectfully and lead by example.
+W4. Fair distribution of duties: Some students are repeatedly assigned the same duties. We request a fair rotation so that responsibilities are shared equally among all students.
+W5. Respect for property: We request that all students respect school property and the personal belongings of others.`),
+  mk('Cultural Ministry','',2,`C1. Availability and management of resources: We sometimes spend considerable time searching for materials and equipment required for various school activities. We feel that the assistance of the office clerk in organising and issuing these materials would help us obtain them more quickly. This would reduce unnecessary delays and save valuable learning time.`),
+  mk('Gardening & Environment Ministry','',2,`E1. Unpleasant surroundings: Unpleasant smells are sometimes entering our classrooms through the windows. We request that the sources of these smells be identified and addressed to maintain a pleasant learning environment.`),
+  mk('Srujanodayam Ministry','',2,`SR1. Cooperation during practice: During Srujanodayam rehearsals, disagreements sometimes arise over leadership and the use of shared equipment. We request equal opportunities, mutual respect and better cooperation among all participants.`),
+  mk('Bus Ministry','',2,`B1. Seating arrangements and supervision: We request a fair rotation of seating places in the school bus so that all students get equal opportunities. Regular supervision by teachers and better coordination between students and teachers in adjusting seating arrangements would help create more space and make the journey comfortable for everyone.`)]});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.bills))S=fresh();
@@ -359,7 +362,7 @@ function rRun(){
   const up=o.filter(x=>x.st==='wait'&&x!==b);
   const t=topGroup(),grp=t===1?'very important':t===2?'important':'remaining';
   const P=parsePts(b);
-  const ptsHTML=P.length?`<div class="rcol" data-id="${b.id}"><h3>${P.length===1?'The bill':P.length+' bills'} from this ministry · tap the one being discussed</h3><ol class="pts">${P.map((p,i)=>`<li class="${i===b.cur?'on':''}"><button data-act="pt" data-i="${i}" aria-pressed="${i===b.cur}">${p.c?`<span class="cd">${esc(p.c)}</span>`:''}<span class="pt">${esc(p.t)}</span>${p.d?`<span class="pd">${esc(p.d)}</span>`:''}</button></li>`).join('')}</ol></div>`:'';
+  const ptsHTML=P.length?`<div class="rcol" data-id="${b.id}"><h3>${P.length===1?'The bill from this ministry':P.length+' bills from this ministry · tap the one being discussed'}</h3><ol class="pts${P.length<=2?' few':''}">${P.map((p,i)=>`<li class="${i===b.cur?'on':''}"><button data-act="pt" data-i="${i}" aria-pressed="${i===b.cur}">${p.c?`<span class="cd">${esc(p.c)}</span>`:''}<span class="pt">${esc(p.t)}</span>${p.d?`<span class="pd">${esc(p.d)}</span>`:''}</button></li>`).join('')}</ol></div>`:'';
   return `<section class="stage${P.length?' has-pts':''}" id="stage"><div class="lcol">
    <div class="meta"><span class="chip">Ministry ${listed.indexOf(b)+1} of ${listed.length}</span><span class="chip ${PRI[b.pri].c}">${PRI[b.pri].n}</span><button class="fs" data-act="fs">⛶ Full screen</button></div>
    <p class="now">${r?'Now discussing':'Up now'}</p>
